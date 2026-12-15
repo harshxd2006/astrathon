@@ -1,0 +1,494 @@
+/* ==========================================================================
+   Editorial Design System — Open Canvas, Integrated Navbar & Restrained CTAs
+   ========================================================================== */
+
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 1.5px solid var(--text-primary);
+  outline-offset: 4px;
+}
+
+/* ==========================================================================
+   1. Weightless Integrated Navigation Bar
+   ========================================================================== */
+
+.site-header {
+  background: transparent;
+  border-bottom: 1px solid transparent;
+  transition: background-color 0.35s var(--ease-cinematic),
+              border-color 0.35s var(--ease-cinematic),
+              backdrop-filter 0.35s var(--ease-cinematic);
+}
+
+.site-header.is-scrolled {
+  background: rgba(7, 8, 10, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom-color: rgba(255, 255, 255, 0.06);
+}
+
+.nav-inner {
+  max-width: var(--container-max);
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+}
+
+.nav-group {
+  gap: clamp(1.35rem, 2.4vw, 2.6rem);
+}
+
+.nav-link {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.015em;
+  color: rgba(242, 240, 234, 0.76);
+  padding: 0.35rem 0;
+}
+
+.nav-link::after {
+  height: 1px;
+  background-color: var(--text-primary);
+}
+
+.nav-link:hover,
+.nav-link.is-active {
+  color: var(--text-primary);
+}
+
+/* Sculpted Pill Navbar Action (zero wireframe rectangle border, zero arrow) */
+.nav-register {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0.54rem 1.25rem;
+  background: rgba(242, 240, 234, 0.11);
+  color: var(--text-primary);
+  border: 0;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 500;
+  letter-spacing: 0.015em;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: none;
+  transition: background-color 0.24s var(--ease-cinematic),
+              color 0.24s var(--ease-cinematic);
+}
+
+.nav-register:hover {
+  background: var(--warm-surface);
+  color: var(--text-inverse);
+  transform: none;
+}
+
+.nav-toggle {
+  border: 0;
+  border-radius: 999px;
+  background: rgba(242, 240, 234, 0.08);
+  width: 42px;
+  height: 42px;
+}
+
+/* ==========================================================================
+   2. Unified Editorial Button System (Sculpted Pills, Zero Arrows or Boxes)
+   ========================================================================== */
+
+.btn,
+.boarding,
+.btn-submit-contact {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0.012em;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  border-radius: 999px;
+  border: 0;
+  box-shadow: none;
+  cursor: pointer;
+  transition: background-color 0.24s var(--ease-cinematic),
+              color 0.24s var(--ease-cinematic),
+              opacity 0.24s ease;
+}
+
+.btn-primary,
+.boarding,
+.btn-submit-contact {
+  min-height: 46px;
+  padding: 0.86rem 1.7rem;
+  background-color: var(--warm-surface);
+  color: var(--text-inverse);
+}
+
+.btn-primary:hover,
+.boarding:hover,
+.btn-submit-contact:hover {
+  background-color: var(--warm-surface-hover);
+  color: var(--text-inverse);
+  transform: none;
+  box-shadow: none;
+}
+
+.btn-secondary {
+  min-height: 46px;
+  padding: 0.84rem 1.55rem;
+  background-color: rgba(242, 240, 234, 0.08);
+  color: var(--text-primary);
+  border: 0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.btn-secondary:hover {
+  background-color: rgba(242, 240, 234, 0.16);
+  transform: none;
+}
+
+/* ==========================================================================
+   3. Unboxed Left-Aligned Cinematic Hero Composition
+   ========================================================================== */
+
+.opening {
+  position: relative;
+  z-index: 5;
+  background: #060709;
+  justify-content: flex-end;
+}
+
+.opening::after {
+  background: linear-gradient(
+    0deg,
+    rgba(6, 7, 9, 0.72) 0%,
+    rgba(6, 7, 9, 0.22) 24%,
+    transparent 52%
+  );
+}
+
+.opening-content {
+  position: relative;
+  z-index: 5;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding-bottom: clamp(1.5rem, 3vh, 2.75rem);
+}
+
+.opening-content::before {
+  inset: -12% 35% -8% -8%;
+  background: radial-gradient(ellipse at 22% 58%, rgba(6, 7, 9, 0.52) 0%, transparent 72%);
+}
+
+.opening h1 {
+  font-size: clamp(50px, 8.6vw, 134px);
+  font-weight: 500;
+  letter-spacing: -0.055em;
+  line-height: 0.94;
+  margin: 0.9rem 0 1.2rem;
+}
+
+.opening-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: clamp(1.35rem, 2.6vh, 1.9rem);
+  width: 100%;
+}
+
+.logline {
+  font-family: var(--font-display);
+  font-size: clamp(1.22rem, 1.85vw, 1.72rem);
+  font-weight: 400;
+  line-height: 1.28;
+  letter-spacing: -0.025em;
+  color: rgba(242, 240, 234, 0.9);
+  max-width: 26ch;
+  margin: 0;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 1.15rem 1.75rem;
+  margin: 0;
+}
+
+.explore {
+  font-family: var(--font-sans);
+  font-size: 0.89rem;
+  font-weight: 500;
+  color: rgba(242, 240, 234, 0.86);
+  text-decoration: underline;
+  text-decoration-color: rgba(242, 240, 234, 0.34);
+  text-underline-offset: 6px;
+  border-bottom: 0;
+  padding-bottom: 0;
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
+}
+
+.explore:hover {
+  color: var(--text-primary);
+  text-decoration-color: var(--text-primary);
+}
+
+.film-foot {
+  position: relative;
+  z-index: 5;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  border-top: 0;
+  padding-block: 1.15rem clamp(1.25rem, 2.5vh, 1.85rem);
+  gap: 0.65rem 2.25rem;
+  color: rgba(242, 240, 234, 0.62);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+}
+
+/* ==========================================================================
+   4. Continuous Obsidian Ground — Remove Stacked Section Stripes & Boxes
+   ========================================================================== */
+
+.section,
+.section--obsidian,
+.timeline-section,
+.contact-section {
+  background: var(--bg-void);
+}
+
+.section--bordered {
+  border-top: 0;
+}
+
+.section--bordered > .container,
+.timeline-section > .timeline-inner {
+  position: relative;
+}
+
+.section--bordered > .container::before {
+  content: '';
+  display: block;
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.06) 65%,
+    transparent 100%
+  );
+  margin-bottom: clamp(3rem, 5.5vw, 4.75rem);
+}
+
+.section--bordered {
+  padding-top: clamp(2rem, 3.5vw, 3rem);
+}
+
+/* Subtle organic transition washes without hard boxes */
+.contact-section {
+  background:
+    radial-gradient(circle at 15% 38%, rgba(231, 184, 135, 0.045) 0%, transparent 48%),
+    var(--bg-void);
+}
+
+/* Unbox Timeline Phase Triggers & Inline Status */
+.timeline-timezone {
+  color: var(--text-secondary);
+  letter-spacing: 0.12em;
+}
+
+.schedule-note {
+  margin-top: 1.5rem;
+  max-width: 34ch;
+  font-family: var(--font-sans);
+  font-size: 0.94rem;
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+
+.phase-badge-btn {
+  width: auto;
+  min-width: 72px;
+  min-height: 40px;
+  padding: 0.25rem 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: left;
+  transition: color 0.2s ease;
+}
+
+.phase-badge-btn:hover {
+  color: var(--text-primary);
+  border-color: transparent;
+}
+
+.timeline-phase.is-active .phase-badge-btn {
+  background: transparent;
+  border-color: transparent;
+  color: var(--coral-highlight);
+  box-shadow: none;
+}
+
+.phase-status {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+}
+
+.phase-status::before {
+  content: '·  ';
+  color: rgba(255, 255, 255, 0.28);
+}
+
+.phase-status--ongoing {
+  background: transparent;
+  color: var(--coral-highlight);
+}
+
+.phase-status--ongoing::before {
+  content: '●  ';
+  color: var(--coral-highlight);
+}
+
+.phase-status--upcoming {
+  color: var(--text-secondary);
+}
+
+/* Open Partners Strip (consistent left-aligned editorial rhythm) */
+.partners-header {
+  text-align: left;
+  margin-inline: 0;
+}
+
+.partners-grid {
+  border-block: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding-top: 1.25rem;
+  gap: 0.5rem 2.75rem;
+}
+
+/* Open Contact Form — Unboxed Bottom-Line Fields on Transparent Canvas */
+.contact-card {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+}
+
+.form-input,
+.form-select,
+.form-textarea {
+  background-color: transparent;
+  border: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 0;
+  padding: 0.78rem 0;
+  transition: border-color 0.22s ease;
+}
+
+.form-select option {
+  background-color: #0d0e11;
+  color: var(--text-primary);
+}
+
+.form-textarea {
+  min-height: 112px;
+  padding: 0.78rem 0;
+}
+
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+  border-color: var(--text-primary);
+  background-color: transparent;
+}
+
+/* Modal smoothly rounded (no sharp wireframe corners) */
+.modal-dialog {
+  background-color: #0e1013;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.78);
+}
+
+.modal-close {
+  border: 0;
+  border-radius: 999px;
+  background: rgba(242, 240, 234, 0.08);
+}
+
+.modal-close:hover {
+  background: rgba(242, 240, 234, 0.16);
+}
+
+.modal-dialog .form-input,
+.modal-dialog .form-select {
+  padding-inline: 0;
+}
+
+.track-trigger:focus:not(:focus-visible),
+.faq-trigger:focus:not(:focus-visible),
+.phase-badge-btn:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.section-lead {
+  font-family: var(--font-sans);
+  font-size: clamp(1rem, 1.18vw, 1.12rem);
+  line-height: 1.72;
+  color: var(--text-secondary);
+}
+
+/* Responsive Hero & Open Contact Refinements */
+@media (max-width: 720px) {
+  .opening-content {
+    padding-bottom: 1.25rem;
+  }
+
+  .opening h1 {
+    font-size: clamp(46px, 14.5vw, 72px);
+    margin: 0.7rem 0 0.9rem;
+  }
+
+  .logline {
+    font-size: clamp(1.15rem, 5vw, 1.45rem);
+  }
+
+  .nav-register {
+    min-height: 36px;
+    padding: 0.48rem 1rem;
+    font-size: 0.82rem;
+  }
+
+  .phase-badge-btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .contact-card {
+    padding: 0;
+  }
+}

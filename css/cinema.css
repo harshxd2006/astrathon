@@ -84,24 +84,22 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 23px;
+  gap: 14px;
   text-decoration: none;
-  color: #171717;
-  background: #efebe2;
+  color: #111214;
+  background: #efece4;
   padding: 14px 22px;
-  border-radius: 2px;
-  font: 650 14px var(--font-sans);
+  border-radius: 3px;
+  border: 0;
+  font: 600 14px var(--font-sans);
 }
 .nav-register {
-  border: 1px solid #ffffff88;
-  background: #0b0b0b55;
-  color: white;
   padding: 9px 17px;
 }
 .nav-register:hover,
 .boarding:hover {
-  background: #e7bc93;
-  color: #151515;
+  background: #e4d4be;
+  color: #111214;
 }
 .opening {
   position: relative;
@@ -247,8 +245,8 @@ body {
   border-color: #eeceab;
 }
 :focus-visible {
-  outline: 2px solid #ffd3a1;
-  outline-offset: 4px;
+  outline: 2px solid #f2efe7;
+  outline-offset: 3px;
 }
 @media (max-width: 900px) {
   .nav-group {

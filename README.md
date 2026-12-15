@@ -11,7 +11,7 @@ astrathon/
 ├── index.html                  # Semantic single-page application shell
 ├── vite.config.js              # Vite config + /api proxy to Express (127.0.0.1:3001)
 ├── css/
-│   ├── tracks.css              # 5-stage Saturn flyby, 4 challenge tracks & 3 special awards
+│   ├── tracks.css              # Photographic Saturn flyby, 4 challenge tracks & 3 special awards
 │   ├── timeline.css            # 7-phase IST mission timeline styles
 │   ├── contact.css             # Accessible contact section & validation styles
 │   ├── motion.css              # Cinematic flight stages, astronaut, Earth horizon
@@ -25,9 +25,9 @@ astrathon/
 │   │   ├── tracks.js           # 4 official challenge tracks & preview imagery
 │   │   └── awards.js           # 3 special award categories & prize structure
 │   ├── animations/
-│   │   ├── saturn-animation.js # Hybrid Cassini 5-stage orbital flyby choreography
+│   │   ├── saturn-animation.js # Scroll-driven Saturn approach and ring parallax
 │   │   ├── track-animation.js  # Track accordion & preview crossfade motion
-│   │   └── timeline-animation.js # Scroll-synced progression rail & milestone reveals
+│   │   └── timeline-animation.js # Scroll-driven SVG mission trajectory and spacecraft
 │   ├── components/
 │   │   ├── contact-form.js     # Client validation & live POST /api/contact wiring
 │   │   ├── timeline.js         # Schedule hydration & dynamic status evaluation
@@ -154,6 +154,9 @@ Stored messages are never exposed publicly. Organizers have two secure options:
 
 ## Updating Event Timeline Dates (`IST / Asia/Kolkata`)
 
+The flight path is fitted to the seven milestone markers and recalculated when the layout changes or schedule details are expanded. Scrolling draws the route and guides a lightweight SVG spacecraft along its tangent. The marker highlight follows the journey independently of the configured event status. Reduced-motion visitors see a static route with the complete schedule.
+
+
 All hackathon schedule data lives in `js/config/event-timeline.js`:
 
 - `EVENT_TIMEZONE = 'Asia/Kolkata'` enforces IST formatting across the website.
@@ -177,19 +180,15 @@ All hackathon schedule data lives in `js/config/event-timeline.js`:
 
 ## Saturn Orbital Flyby Architecture
 
-Implemented in `js/animations/saturn-animation.js` and `css/tracks.css`:
+The flyby uses the supplied Saturn photograph. Three pre-masked WebP layers preserve the globe, visible rear arc and foreground arc. The globe retains the photographed ring shadow. A slight amber highlight follows its sunlit limb.
 
-- Because Saturn and its cast shadow intersect in `04-planetary-scene.jpg`, splitting the rings cleanly behind and in front of a rotating flat cutout would introduce dark-shadow ghosting. Instead, Astrathon preserves `planet-subject-large.webp` / `small.webp` inside a **hybrid 2.5D Cassini orbital flyby**:
-  1. **`.planet-stars`**: Deep starfield drifting in counter-parallax.
-  2. **`.planet-rim`**: Soft atmospheric gold/amber rim light whose ambient pulse pauses automatically when `#saturn-stage` leaves the viewport (`ScrollTrigger.onToggle`) or when the browser tab becomes hidden (`visibilitychange`).
-  3. **`.planet-subject`**: 3D perspective camera approach (`perspective: 1200px`) scrubbed seamlessly across 5 orbital stages (`Distant observation` → `Orbital approach` → `Ring exploration` → `Orbital passage` → `Track reveal`), reversing cleanly on upward scroll.
-  4. **`.saturn-orbital-dust`**: Tilted foreground ring-plane micro-grain layer traversing at higher parallax speed across Saturn's ring plane.
+One scroll-scrubbed GSAP timeline moves the framing across the ring plane. Both arcs share a projected axis, with a larger change in apparent inclination on the near side. The background stars drift more slowly. A gradient blends the departing scene into the track index.
 
 ---
 
 ## Mobile Performance & Reduced Motion Considerations
 
-- Scroll distance for Saturn's flyby compresses cleanly on `<900px` viewports, and mobile (`<=700px`) serves smaller responsive `.webp` variants (`planet-subject-small.webp`, `01..05` mobile track previews).
+- At 700px and below, Saturn uses a single small photographic plate with a shorter camera move and separate starfield. Reduced-motion and data-saver visits retain the static composition.
 - Animations animate only GPU-composited properties (`transform` and `opacity`), avoid full-screen continuous canvas/WebGL loops or blurred filters over scroll, and inspect `prefers-reduced-motion: reduce` in `js/animations/saturn-animation.js`, `track-animation.js`, and `timeline-animation.js` to reveal static compositions cleanly without scroll scrubbing.
 
 ---

@@ -54,7 +54,6 @@ export class TracksController {
       const arrowSpan = document.createElement('span');
       arrowSpan.className = 'track-arrow';
       arrowSpan.setAttribute('aria-hidden', 'true');
-      arrowSpan.textContent = '↗';
 
       trigger.append(numSpan, titleSpan, arrowSpan);
 

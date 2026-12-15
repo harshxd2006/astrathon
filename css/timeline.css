@@ -1,131 +1,57 @@
-/* ==========================================================================
-   Mission Timeline — Centralized IST Schedule, Status Indicators & Rail
-   ========================================================================== */
-
-.timeline-timezone {
-  display: inline-block;
-  margin-top: 0.85rem;
-  font-family: var(--font-mono);
-  font-size: 0.76rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--coral-highlight);
+/* The SVG and milestone buttons share a layout coordinate system. */
+#timeline {
+  isolation:isolate;display:block;position:relative;overflow:clip;
+  padding:clamp(64px,8vw,130px) var(--gutter);
+  background:radial-gradient(ellipse at 65% 42%,#151b21 0%,transparent 66%),#090b0e;
 }
-
-.timeline-axis {
-  --axis-pad: 0px;
-  --badge-col: 96px;
-  --axis-gap: clamp(1.5rem, 3vw, 2.5rem);
-  max-width: 100%;
+#timeline::before{content:'';position:absolute;inset:0;z-index:-1;background:url('../assets/icons/mission-stars.svg') repeat;opacity:.55;mask-image:linear-gradient(transparent,#000 10%,#000 90%,transparent)}
+#timeline .timeline-inner{display:block;max-width:1080px;padding:0;margin:auto}
+#timeline .timeline-header{position:relative;isolation:isolate;max-width:none;margin:0;padding:20px 28% 40px 0;text-align:left}
+#timeline h2{margin:16px 0;font-size:clamp(43px,6vw,88px)}
+#timeline .schedule-note{max-width:46ch;margin:0;font:clamp(15px,1.15vw,18px)/1.6 var(--font-sans);color:var(--text-secondary)}
+#timeline .timeline-timezone{display:block;margin-top:12px;font:11px/1.5 var(--font-mono);letter-spacing:.06em;color:#d9c5a8}
+.schedule-planet{position:absolute;z-index:-1;width:clamp(170px,30vw,395px);height:auto;right:0;top:8%;rotate:-15deg;opacity:.82;pointer-events:none}
+#timeline .timeline-axis{position:relative;width:100%;max-width:none;padding:0}
+.trajectory{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.trajectory-guide{stroke:#827666;stroke-width:1.4;opacity:.75}
+.trajectory-progress{stroke:#eed1a6;stroke-width:2}
+.trajectory-craft{visibility:hidden}
+.has-flight .trajectory-craft{visibility:visible}
+#timeline .timeline-list{display:flex;flex-direction:column;gap:0;margin:0;padding:55px 0;list-style:none}
+#timeline .timeline-phase{--bend:12%;position:relative;display:block;min-height:155px;opacity:1;padding:0 0 46px calc(var(--bend) + 34px);border:0}
+#timeline .timeline-phase:nth-child(even){--bend:29%}
+#timeline .phase-badge-btn{position:absolute;z-index:1;top:1px;left:var(--bend);transform:translateX(-50%);display:grid;place-items:center;background:transparent;border:0;width:44px;height:44px;min-width:0;padding:0;font-size:0}
+#timeline .phase-badge-btn::before{content:'';width:24px;height:24px;border:1px solid #bdac90;background:#0d1014;border-radius:50%;transition:background-color .3s,transform .3s}
+#timeline .phase-badge-btn::after{content:'';position:absolute;width:7px;height:7px;border-radius:50%;background:#ddc8aa}
+#timeline .is-active .phase-badge-btn::before,#timeline .phase-badge-btn:hover::before{transform:scale(1.12);border-color:#f4d3ab;background:#3b3125}
+#timeline .phase-node{display:none}
+#timeline .phase-content{max-width:56ch;padding:0}
+#timeline .phase-label-kicker{display:block;font:11px/1.6 var(--font-mono);letter-spacing:.15em;text-transform:uppercase;color:#cfb696}
+#timeline .phase-title{font:500 clamp(21px,2.15vw,34px)/1.14 var(--font-display);letter-spacing:-.035em;margin:6px 0;color:#deded9;transition:color .25s}
+#timeline .is-active .phase-title{color:#fff5e7}
+#timeline .phase-meta-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin:5px 0}
+#timeline .phase-time{font:500 clamp(15px,1.15vw,18px)/1.4 var(--font-sans);color:#dcccb5}
+#timeline .phase-status{font:11px var(--font-mono);color:var(--coral-highlight)}
+#timeline .phase-desc,#timeline .phase-venue{font:15px/1.6 var(--font-sans);color:#b8bdc2;margin:0}
+#timeline details{margin-top:7px}
+#timeline summary{cursor:pointer;width:fit-content;font:12px/1.6 var(--font-mono);color:#bfb2a1}
+#timeline .phase-venue{padding:5px 0}
+@media(max-width:700px){
+ #timeline .timeline-header{padding:0 0 26px}
+ #timeline h2{max-width:75%;font-size:clamp(38px,8vw,55px)}
+ .schedule-planet{width:24vw;top:-6px;right:-2%;opacity:.66}
+ #timeline .timeline-phase{--bend:5%;padding-left:calc(var(--bend) + 24px);min-height:160px}
+ #timeline .timeline-phase:nth-child(even){--bend:13%}
+ #timeline .phase-badge-btn::before{width:18px;height:18px}
+ #timeline .phase-badge-btn::after{width:5px;height:5px}
+ #timeline .timeline-list{padding:32px 0}
 }
-
-.timeline-list {
-  gap: clamp(2rem, 3.8vw, 3rem);
-}
-
-.timeline-phase {
-  opacity: 0.86;
-}
-
-.phase-meta-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem 1rem;
-  margin-bottom: 0.45rem;
-}
-
-.phase-time {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  letter-spacing: 0.06em;
-  color: var(--text-primary);
-}
-
-.phase-status {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  padding: 0.2rem 0.55rem;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  color: var(--text-secondary);
-}
-
-.phase-status--ongoing {
-  border-color: var(--coral-highlight);
-  color: #151515;
-  background-color: var(--coral-highlight);
-}
-
-.phase-status--upcoming {
-  border-color: rgba(237, 186, 130, 0.45);
-  color: var(--coral-highlight);
-}
-
-.phase-status--completed {
-  opacity: 0.72;
-}
-
-.phase-label-kicker {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--coral-highlight);
-  margin-bottom: 0.25rem;
-}
-
-.phase-title {
-  font-family: var(--font-display);
-  font-size: clamp(1.18rem, 1.75vw, 1.5rem);
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  margin: 0 0 0.45rem;
-}
-
-.phase-desc {
-  font-family: var(--font-sans);
-  font-size: 0.96rem;
-  line-height: 1.68;
-  color: var(--text-secondary);
-  margin: 0 0 0.5rem;
-}
-
-.phase-venue {
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  line-height: 1.5;
-  color: var(--text-muted);
-  margin: 0;
-}
-
-@media (max-width: 900px) {
-  .timeline-axis {
-    --badge-col: 84px;
-    --axis-gap: 1.25rem;
-  }
-
-  .timeline-rail,
-  .phase-node {
-    display: none;
-  }
-
-  .timeline-phase {
-    grid-template-columns: 1fr;
-    gap: 0.65rem;
-    padding-left: 1rem;
-    border-left: 1px solid var(--border-medium);
-  }
-
-  .timeline-phase.is-active {
-    border-left-color: var(--coral-highlight);
-  }
-
-  .phase-badge-btn {
-    justify-self: start;
-    min-height: 44px;
-    padding-inline: 1rem;
-  }
+@media(prefers-reduced-motion:reduce){#timeline *{transition:none}}
+#timeline .phase-title{overflow:hidden;padding-bottom:.07em}
+#timeline .phase-title>span{display:block}
+@media(prefers-reduced-motion:no-preference){
+ #timeline .phase-title>span{transform:translateY(2px);transition:transform .35s ease}
+ #timeline .is-active .phase-title>span{transform:translateY(0)}
+ #timeline .phase-time{transition:color .35s}
+ #timeline .is-active .phase-time{color:#fff0d9}
 }

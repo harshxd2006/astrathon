@@ -14,6 +14,8 @@ The five originals were supplied directly by the project owner. No artist credit
 
 The desktop copies retain their original framing. The mobile copies are 640 × 760 crops with subject-specific horizontal centering. The full-frame astronaut shot preserves the fine suit edges and the illumination from Earth.
 
+The Saturn flyby uses `saturn-rear.webp`, `saturn-globe.webp` and `saturn-near.webp` under `assets/images/motion/`. These three masks derive from the same photographic subject and total 295 KB. Phone layouts request the existing 900px composite.
+
 ## Original sequences
 
 All three original sequences remain under `assets/frames/`. The rocket sequence informed the entrance timing. The astronaut sequence supplied eight cropped orbital frames for the desktop schedule strip. The prize sequence informed the restrained schedule highlights. The site requests a single lightweight strip for that animation. Source credits and license terms for the project sequences were unspecified.

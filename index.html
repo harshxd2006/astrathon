@@ -24,6 +24,7 @@
     <link rel="stylesheet" href="css/tracks.css" />
     <link rel="stylesheet" href="css/timeline.css" />
     <link rel="stylesheet" href="css/contact.css" />
+    <link rel="stylesheet" href="css/components.css" />
     <script type="module" src="/js/main.js"></script>
   </head>
   <body>
@@ -44,7 +45,7 @@
           <li><a class="nav-link" href="#contact">Contact</a></li>
         </ul>
         <a class="nav-register" href="#register" data-open-register
-          >Register ↗</a
+          >Register</a
         ><button
           class="nav-toggle"
           aria-label="Open menu"
@@ -70,8 +71,14 @@
     </div>
 
     <main id="main-content">
-      <div class="flight-reel"><div class="flight-screen"><i class="flight-flare" aria-hidden="true"></i><section class="opening" id="hero" aria-labelledby="film-title">
-        <div class="photographic-stage hero-stage" aria-hidden="true"><div class="camera-frame"><picture class="field"><source media="(max-width:700px)" srcset="/assets/images/motion/hero-field-small.webp"><img src="/assets/images/motion/hero-field-large.webp" width="1213" height="832" fetchpriority="high" alt=""></picture><div class="subject-track"><i class="hero-thruster-glow" aria-hidden="true"></i><div class="subject-drift"><picture class="subject"><source media="(max-width:700px)" srcset="/assets/images/motion/hero-subject-small.webp"><img src="/assets/images/motion/hero-subject-large.webp" width="1213" height="832" fetchpriority="high" alt=""></picture></div></div></div></div>
+      <div class="flight-reel"><div class="flight-screen"><section class="opening" id="hero" aria-labelledby="film-title">
+        <div class="black-hole-stage" id="black-hole-stage" aria-hidden="true">
+          <picture class="bh-fallback">
+            <source media="(max-width:700px)" srcset="/assets/images/black-hole/fallback-mobile.webp" />
+            <img src="/assets/images/black-hole/fallback-desktop.webp" width="1600" height="900" fetchpriority="high" alt="" />
+          </picture>
+          <canvas class="black-hole-canvas" id="black-hole-canvas"></canvas>
+        </div>
         <div class="opening-content">
           <p class="chapter">Physics × Artificial Intelligence</p>
           <h1 id="film-title"><span>ASTRATHON</span></h1>
@@ -79,15 +86,15 @@
             <p class="logline">Beyond the boundaries<br />of possibility.</p>
             <div class="hero-actions">
               <a class="boarding" href="#register" data-open-register
-                >Register interest <span>↗</span></a
-              ><a class="explore" href="#about">Explore the mission ↓</a>
+                >Register interest</a
+              ><a class="explore" href="#about">Explore the mission</a>
             </div>
           </div>
         </div>
         <div class="film-foot">
           <span>48-hour hackathon</span><span>4 challenge tracks</span
           ><span>3 special awards</span><span>Teams of 1–4</span
-          ><a href="#departure-shot" aria-label="Scroll to departure">↓</a>
+          ><a href="#departure-shot" aria-label="Scroll to departure">Scroll</a>
         </div>
       </section>
 
@@ -121,20 +128,13 @@
       <section class="section track-section" id="challenges" data-lazy-stage>
         <div class="saturn-stage" id="saturn-stage">
           <i class="planet-stars" aria-hidden="true"></i>
-          <i class="planet-rim" aria-hidden="true"></i>
-          <picture class="film-shot planet-subject"
-            ><source
-              media="(max-width:640px)"
-              srcset="/assets/images/motion/planet-subject-small.webp" />
-            <img
-              width="1600"
-              height="900"
-              loading="lazy"
-              decoding="async"
-              src="/assets/images/motion/planet-subject-large.webp"
-              alt=""
-          /></picture>
-          <i class="saturn-orbital-dust" aria-hidden="true"></i>
+          <div class="saturn-camera" aria-hidden="true">
+            <div class="saturn-system">
+              <picture class="saturn-rear"><source media="(max-width:700px)" srcset="/assets/images/motion/planet-subject-small.webp" /><img src="/assets/images/motion/saturn-rear.webp" width="1600" height="900" loading="lazy" decoding="async" alt="" /></picture>
+              <picture class="saturn-globe"><source media="(max-width:700px)" srcset="/assets/images/motion/planet-subject-small.webp" /><img src="/assets/images/motion/saturn-globe.webp" width="1600" height="900" loading="lazy" decoding="async" alt="" /></picture>
+              <picture class="saturn-near"><source media="(max-width:700px)" srcset="/assets/images/motion/planet-subject-small.webp" /><img src="/assets/images/motion/saturn-near.webp" width="1600" height="900" loading="lazy" decoding="async" alt="" /></picture>
+            </div>
+          </div>
           <div class="planet-copy">
             <p class="chapter">04 / Beyond boundaries</p>
             <h2 class="section-heading">
@@ -163,7 +163,7 @@
                 <button class="track-trigger" type="button" aria-expanded="true">
                   <span class="track-num">01</span>
                   <span class="track-name">Quantum and Emerging Technologies</span>
-                  <span class="track-arrow" aria-hidden="true">↗</span>
+                  <span class="track-arrow" aria-hidden="true"></span>
                 </button>
                 <div class="track-panel">
                   <div class="track-panel-inner">
@@ -177,7 +177,7 @@
                 <button class="track-trigger" type="button" aria-expanded="false">
                   <span class="track-num">02</span>
                   <span class="track-name">Cosmos: Space and Astrophysics</span>
-                  <span class="track-arrow" aria-hidden="true">↗</span>
+                  <span class="track-arrow" aria-hidden="true"></span>
                 </button>
                 <div class="track-panel">
                   <div class="track-panel-inner">
@@ -191,7 +191,7 @@
                 <button class="track-trigger" type="button" aria-expanded="false">
                   <span class="track-num">03</span>
                   <span class="track-name">Energy and Earth Systems</span>
-                  <span class="track-arrow" aria-hidden="true">↗</span>
+                  <span class="track-arrow" aria-hidden="true"></span>
                 </button>
                 <div class="track-panel">
                   <div class="track-panel-inner">
@@ -205,7 +205,7 @@
                 <button class="track-trigger" type="button" aria-expanded="false">
                   <span class="track-num">04</span>
                   <span class="track-name">Open Innovation in Physics</span>
-                  <span class="track-arrow" aria-hidden="true">↗</span>
+                  <span class="track-arrow" aria-hidden="true"></span>
                 </button>
                 <div class="track-panel">
                   <div class="track-panel-inner">
@@ -311,29 +311,24 @@
         aria-label="Event Timeline"
       >
         <div class="timeline-inner">
-          <div class="timeline-header" data-reveal>
+          <div class="timeline-header">
             <span class="eyebrow">Mission schedule</span>
-            <h2 class="section-heading">Mission Timeline</h2>
-            <span class="timeline-timezone" id="timeline-timezone"
-              >Schedule Timezone: IST (Asia/Kolkata)</span
-            >
-            <div class="schedule-film" aria-hidden="true">
-              <img
-                class="schedule-orbit-preview"
-                src="/assets/images/motion/travel-field-small.webp"
-                width="900"
-                height="600"
-                loading="lazy"
-                decoding="async"
-                alt=""
-              />
-            </div>
+            <h2 class="section-heading"><span class="line-mask"><span>Mission Timeline</span></span></h2>
+            <p class="schedule-note">Seven operational phases. Exact windows open upon Cycle 01 confirmation.</p>
+            <span class="timeline-timezone" id="timeline-timezone">Schedule timezone: IST (Asia/Kolkata)</span>
+            <img class="schedule-planet" src="/assets/images/motion/planet-subject-small.webp" width="900" height="506" alt="" loading="lazy" decoding="async">
           </div>
           <div class="timeline-axis">
-            <div class="timeline-rail" aria-hidden="true">
-              <div class="timeline-rail-progress"></div>
-            </div>
-
+            <svg class="trajectory" aria-hidden="true" focusable="false">
+              <path class="trajectory-guide" fill="none"/>
+              <path class="trajectory-progress" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+              <g class="trajectory-craft">
+                <path d="M-8 -2 L-18 0 -8 2Z" fill="#daa05e"/>
+                <path d="M15 0 -10 -8 -6 -2 -11 0 -6 2 -10 8Z" fill="#e9dfcc"/>
+                <path d="M15 0 -6 2 -10 8Z" fill="#a69b88"/>
+                <path d="M4 0 -4 -1.8 -3 0 -4 1.8Z" fill="#544c43"/>
+              </g>
+            </svg>
             <ol class="timeline-list" id="timeline-list">
               <!-- Static accessible schedule fallback hydrated by TimelineController -->
               <li class="timeline-phase is-active" data-phase="0">
@@ -879,7 +874,6 @@
 
                 <button class="btn btn-primary btn-submit-contact" type="submit">
                   <span class="btn-label">Send Message</span>
-                  <span class="btn-arrow" aria-hidden="true">&rarr;</span>
                 </button>
 
                 <p class="form-status" id="contact-status" role="status" aria-live="polite"></p>
@@ -921,7 +915,7 @@
           </h2>
           <p>Don’t just explore the universe. Build what comes next.</p>
           <button class="boarding" data-open-register>
-            Join the mission ↗
+            Join the mission
           </button>
         </div>
       </section>
@@ -1082,7 +1076,6 @@
 
           <button class="btn btn-primary" type="submit">
             <span class="btn-label">Submit Registration</span>
-            <span class="btn-arrow" aria-hidden="true">&rarr;</span>
           </button>
 
           <p

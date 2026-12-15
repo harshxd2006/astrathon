@@ -16,103 +16,72 @@
   );
 }
 
-/* 5-Stage Cassini Saturn Orbital Flyby Stage */
+/* The dark limb and cast shadow are photographic. The equator of the ring
+   ellipse is a shared hinge for the two visible halves of the ring plane. */
 .saturn-stage {
   position: relative;
-  min-height: 105svh;
-  display: flex;
-  align-items: flex-start;
-  padding: clamp(5.5rem, 11vh, 8.5rem) var(--gutter) clamp(3rem, 6vh, 5rem);
+  isolation: isolate;
   overflow: hidden;
-  perspective: 1200px;
+  display: flex;
+  align-items: center;
+  min-height: clamp(630px, 88svh, 960px);
+  padding: clamp(72px, 8vw, 148px) var(--gutter);
+  background: #030406;
 }
-
 .saturn-stage::after {
-  content: '';
+  content: "";
   position: absolute;
-  inset: auto 0 0 0;
-  height: 24%;
-  background: linear-gradient(180deg, transparent 0%, #030406 100%);
+  inset: 0;
+  z-index: 2;
   pointer-events: none;
-  z-index: 3;
+  background: linear-gradient(0deg, var(--bg-void), transparent 24%, transparent 88%, var(--bg-void)),
+    linear-gradient(90deg, #030406bd, transparent 45%);
 }
-
-.planet-copy {
+.saturn-stage .planet-copy {
   position: relative;
-  z-index: 4;
-  max-width: 520px;
+  z-index: 3;
+  max-width: min(37vw, 480px);
 }
-
-.planet-copy h2 {
-  margin: 1.25rem 0 1rem;
-}
-
+.planet-copy h2 { margin: 1.25rem 0 1rem; }
 .planet-subtitle {
-  font-family: var(--font-sans);
-  font-size: clamp(1rem, 1.25vw, 1.18rem);
-  line-height: 1.68;
-  color: var(--text-secondary);
-  max-width: 38ch;
+  max-width: 35ch;
   margin: 0;
+  font: clamp(1rem, 1.25vw, 1.18rem)/1.68 var(--font-sans);
+  color: var(--text-secondary);
 }
-
-.planet-stars {
+.saturn-stage .planet-stars {
   position: absolute;
-  inset: -12%;
-  background: url('../assets/images/motion/star-field.webp') center / cover no-repeat;
-  opacity: 0.28;
-  pointer-events: none;
-  z-index: 0;
-  mask-image: radial-gradient(ellipse 80% 78% at 55% 50%, #000 35%, transparent 92%);
-  -webkit-mask-image: radial-gradient(ellipse 80% 78% at 55% 50%, #000 35%, transparent 92%);
+  display: block;
+  inset: -5%;
+  opacity: .16;
+  background: url('../assets/images/motion/star-field.webp') center / cover;
+  mask-image: linear-gradient(180deg, transparent, black 26%, black 64%, transparent);
 }
-
-.planet-rim {
+.saturn-camera {
   position: absolute;
-  inset: 8% -6% -8% 12%;
+  width: min(90vw, 1770px);
+  aspect-ratio: 16 / 9;
+  left: 26%;
+  top: 0;
+  bottom: 0;
+  height: min(50.625vw, 995.625px);
+  margin-block: auto;
   pointer-events: none;
-  z-index: 1;
-  background: radial-gradient(
-    circle at 58% 52%,
-    rgba(235, 190, 125, 0.2) 0%,
-    rgba(165, 125, 78, 0.08) 40%,
-    transparent 70%
-  );
 }
-
-.planet-subject {
+.saturn-system {
   position: absolute;
-  inset: 6% -6% -4% 20%;
-  width: auto;
-  height: 92%;
-  pointer-events: none;
-  z-index: 1;
-  transform-style: preserve-3d;
-  will-change: transform;
-}
+  inset: 0;
+  transform: rotate(-12deg);
 
-.planet-subject img {
+}
+.saturn-system picture, .saturn-system img {
+  position: absolute;
+  display: block;
+  inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: contain;
 }
-
-/* Tilted foreground ring-plane ice dust & subtle specular gleams */
-.saturn-orbital-dust {
-  position: absolute;
-  inset: 14% -8% 6% 10%;
-  pointer-events: none;
-  z-index: 2;
-  opacity: 0.35;
-  transform: rotate(-8deg);
-  background:
-    radial-gradient(ellipse 68% 1.4% at 52% 54%, rgba(255, 224, 178, 0.22), transparent 72%),
-    radial-gradient(ellipse 52% 0.9% at 48% 59%, rgba(215, 228, 244, 0.14), transparent 70%),
-    radial-gradient(2px 2px at 34% 48%, rgba(255, 238, 208, 0.72), transparent),
-    radial-gradient(1.5px 1.5px at 66% 58%, rgba(255, 238, 208, 0.62), transparent),
-    radial-gradient(1.5px 1.5px at 56% 42%, rgba(220, 232, 248, 0.54), transparent),
-    radial-gradient(2px 2px at 78% 52%, rgba(255, 220, 172, 0.56), transparent);
-}
+.saturn-rear, .saturn-near { transform-origin: 50% 50%; }
 
 /* ==========================================================================
    Editorial 4-Track Showcase — Numbered List + Interactive Preview Stage
@@ -200,15 +169,44 @@
 }
 
 .track-arrow {
-  font-size: 1.25rem;
+  position: relative;
+  width: 16px;
+  height: 16px;
+  align-self: center;
   color: var(--text-muted);
-  transition: transform 0.3s var(--ease-cinematic), color 0.25s ease;
+  transition: color 0.25s ease;
+}
+
+.track-arrow::before,
+.track-arrow::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  background-color: currentColor;
+  transition: transform 0.28s var(--ease-cinematic), opacity 0.2s ease;
+}
+
+.track-arrow::before {
+  width: 14px;
+  height: 1.5px;
+  transform: translate(-50%, -50%);
+}
+
+.track-arrow::after {
+  width: 1.5px;
+  height: 14px;
+  transform: translate(-50%, -50%);
 }
 
 .track-item.is-active .track-arrow,
 .track-trigger:hover .track-arrow {
   color: var(--coral-highlight);
-  transform: translate(3px, -3px);
+}
+
+.track-item.is-active .track-arrow::after {
+  transform: translate(-50%, -50%) rotate(90deg);
+  opacity: 0;
 }
 
 .track-panel {
@@ -260,7 +258,7 @@
   margin-bottom: 1rem;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  border-radius: 2px;
+  border-radius: 10px;
 }
 
 .track-mobile-visual img {
@@ -279,8 +277,9 @@
   position: relative;
   aspect-ratio: 16 / 10;
   overflow: hidden;
+  border-radius: 10px;
   background: #080a0e;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 0;
 }
 
 .track-preview-media img {
@@ -417,29 +416,28 @@
 
 @media (max-width: 700px) {
   .saturn-stage {
-    min-height: 580px;
-    padding-top: 5.5rem;
-    padding-bottom: 18rem;
+    display: block;
+    min-height: clamp(550px, 78svh, 740px);
+    padding-top: clamp(55px, 8svh, 85px);
+    padding-bottom: clamp(240px, 66vw, 420px);
   }
-
-  .saturn-stage::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto 0;
-    height: 46%;
-    background: linear-gradient(180deg, #030406 0%, rgba(3, 4, 6, 0.78) 58%, transparent 100%);
-    pointer-events: none;
-    z-index: 2;
+  .saturn-stage .planet-copy { max-width: 100%; }
+  .saturn-stage .planet-copy h2 { margin-block: 15px; }
+  .saturn-stage .planet-subtitle { max-width: 36ch; }
+  .saturn-camera {
+    width: 129%;
+    height: auto;
+    margin: 0;
+    left: -8%;
+    top: auto;
+    bottom: -2%;
+    translate: 0;
   }
-
-  .planet-subject {
-    inset: 42% -10% 2% -10%;
-    height: 56%;
+  .saturn-stage::after {
+    background: linear-gradient(0deg, var(--bg-void), transparent 18%, transparent 84%, var(--bg-void));
   }
-
-  .saturn-orbital-dust {
-    display: none;
-  }
+  .saturn-stage .planet-stars { opacity: .12; }
+  .saturn-system .saturn-near,.saturn-system .saturn-rear { display:none; }
 
   .track-trigger {
     grid-template-columns: 34px 1fr auto;
