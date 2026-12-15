@@ -1,0 +1,52 @@
+/* ==========================================================================
+   Keyframes, Reduced Motion & Reveal Helper States
+   ========================================================================== */
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes scroll-pulse {
+  0%, 100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(6px);
+  }
+}
+
+.scroll-line {
+  animation: scroll-pulse 2.2s ease-in-out infinite;
+}
+
+.js-enabled [data-reveal] {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-marquee-track,
+  .scroll-line {
+    animation: none;
+  }
+
+  .js-enabled [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .btn,
+  .track-card,
+  .step-item,
+  .faq-panel,
+  .nav-link::after {
+    transition: none;
+  }
+}

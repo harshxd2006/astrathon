@@ -1,0 +1,488 @@
+/* ==========================================================================
+   Motion Layers, Seamless Cross-Section Blends & Responsive Film Choreography
+   ========================================================================== */
+
+body {
+  overflow-x: clip;
+}
+
+.flight-reel,
+.flight-screen {
+  position: relative;
+}
+
+.flight-reel #departure-shot {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+}
+
+/* Desktop: 255svh total -> 155svh active scrubbed departure & travel sequence */
+.cinematic-flight {
+  height: 255svh;
+  background: #080b10;
+}
+
+.cinematic-flight #departure-shot {
+  top: 128svh;
+  bottom: auto;
+}
+
+.cinematic-flight .flight-screen {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  background: #080b10;
+  isolation: isolate;
+}
+
+.cinematic-flight .flight-screen::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 20%;
+  background: linear-gradient(180deg, transparent 0%, rgba(8, 11, 16, 0.72) 65%, #080b10 100%);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.cinematic-flight .opening,
+.cinematic-flight .voyage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+}
+
+.cinematic-flight .voyage {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.voyage::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 18%;
+  background: linear-gradient(180deg, rgba(8, 11, 16, 0.78) 0%, transparent 100%);
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Photographic multi-layer camera framing */
+.photographic-stage {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  overflow: hidden;
+}
+
+.hero-stage {
+  --ratio: 1.45793;
+}
+
+.travel-stage {
+  --ratio: 1.5;
+}
+
+.astronaut-stage {
+  --ratio: 1.42222;
+}
+
+.camera-frame {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: max(100cqw, calc(100cqh * var(--ratio)));
+  aspect-ratio: var(--ratio);
+}
+
+.camera-frame picture,
+.camera-frame img,
+.subject-track,
+.subject-drift {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.field {
+  transform: scale(1.04);
+}
+
+.subject-track {
+  transform-origin: 54% 48%;
+}
+
+.travel-stage .subject-track {
+  transform-origin: 74% 65%;
+}
+
+.subject-drift {
+  transform-origin: 50% 50%;
+}
+
+/* Subtle thruster illumination overlays synced to scrub */
+.hero-thruster-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 22% 9% at 32% 72%, rgba(255, 198, 130, 0.62), transparent 72%),
+    radial-gradient(ellipse 18% 8% at 72% 33%, rgba(255, 198, 130, 0.54), transparent 72%);
+}
+
+.travel-thruster-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.4;
+  transform-origin: 83% 66%;
+  background:
+    radial-gradient(ellipse 10% 4% at 86% 64%, rgba(185, 246, 255, 0.72), transparent 78%),
+    radial-gradient(ellipse 8% 3.5% at 78% 69%, rgba(130, 224, 255, 0.62), transparent 78%);
+}
+
+.flight-flare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0;
+  background: linear-gradient(
+    149deg,
+    transparent 30%,
+    rgba(255, 207, 160, 0.28) 46%,
+    rgba(255, 241, 205, 0.56) 52%,
+    rgba(184, 223, 255, 0.16) 58%,
+    transparent 74%
+  );
+}
+
+/* Hero Typography Contrast & Scrim */
+.opening-content::before {
+  inset: -28% 8% -12% -6%;
+  background: radial-gradient(ellipse at 24% 62%, rgba(4, 6, 9, 0.82) 0%, rgba(4, 6, 9, 0.45) 54%, transparent 80%);
+}
+
+.opening .chapter,
+.voyage .chapter,
+.mission-copy .chapter,
+.planet-copy .chapter,
+.destination-copy .chapter {
+  font-size: clamp(12px, 0.95vw, 15px);
+  color: #ffe3bd;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.85);
+}
+
+.opening .logline {
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.65);
+}
+
+.film-foot {
+  font-size: clamp(11px, 0.86vw, 14px);
+  color: #e4e4df;
+}
+
+.nav-link,
+.nav-register,
+.boarding,
+.explore {
+  font-size: clamp(15px, 1.08vw, 18px);
+}
+
+.nav-register,
+.boarding {
+  min-height: 46px;
+}
+
+/* Masked Heading Lines — Generous bottom room so descenders (y, g, p) never clip */
+.destination-copy h2 .line-mask,
+.line-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.22em;
+  margin-bottom: -0.1em;
+}
+
+.destination-copy h2 .line-mask > span,
+.line-mask > span {
+  display: block;
+}
+
+/* Exploration / Astronaut Seamless Feathered Composition */
+.exploration {
+  background: #080b10;
+}
+
+.exploration::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  inset: 0 0 auto;
+  height: 18%;
+  background: linear-gradient(180deg, #080b10 0%, transparent 100%);
+}
+
+.exploration::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 18%;
+  z-index: 2;
+  background: linear-gradient(180deg, transparent 0%, #030406 100%);
+  pointer-events: none;
+}
+
+.astronaut-plate {
+  inset: 0 0 0 30%;
+  mask-image:
+    linear-gradient(90deg, transparent 0%, #000 32%),
+    linear-gradient(180deg, transparent 0%, #000 14%, #000 84%, transparent 100%);
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent 0%, #000 32%),
+    linear-gradient(180deg, transparent 0%, #000 14%, #000 84%, transparent 100%);
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
+}
+
+.mission-copy,
+.destination-copy,
+.planet-copy {
+  position: relative;
+  z-index: 3;
+}
+
+/* Planetary Tracks Scene — Layered Stars, Atmospheric Rim & Unclipped Saturn */
+.track-section {
+  position: relative;
+  overflow: clip;
+  background: linear-gradient(180deg, #030406 0%, #020305 18%, #020305 84%, var(--bg-obsidian) 100%);
+}
+
+.planet-plate {
+  min-height: 600px;
+  position: relative;
+  overflow: visible;
+}
+
+.planet-stars {
+  position: absolute;
+  inset: -12% -16% -8% -24%;
+  background: url('../assets/images/motion/star-field.webp') center / cover no-repeat;
+  opacity: 0.28;
+  pointer-events: none;
+  mask-image: radial-gradient(ellipse 75% 75% at 50% 50%, #000 35%, transparent 90%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 75% at 50% 50%, #000 35%, transparent 90%);
+}
+
+.planet-rim {
+  position: absolute;
+  inset: 22% -8% -8% -14%;
+  pointer-events: none;
+  background: radial-gradient(circle at 46% 62%, rgba(235, 190, 125, 0.16) 0%, rgba(145, 110, 72, 0.06) 42%, transparent 72%);
+}
+
+.planet-plate .planet-subject {
+  position: absolute;
+  inset: 24% -12% -6% -12%;
+  width: auto;
+  height: 78%;
+  pointer-events: none;
+}
+
+.planet-plate .planet-subject img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Timeline Luminous Orbital Preview */
+.schedule-film {
+  max-width: 340px;
+  aspect-ratio: 16 / 9;
+  margin-top: 2.25rem;
+  overflow: hidden;
+  position: relative;
+  border-radius: 2px;
+  mask-image: radial-gradient(ellipse 85% 80% at 50% 50%, #000 45%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 80% at 50% 50%, #000 45%, transparent 100%);
+}
+
+.schedule-orbit-preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.78;
+  filter: saturate(1.1) contrast(1.08);
+}
+
+/* Destination Earth Horizon — Layered Sky, Rising Horizon & Solar Bloom */
+.destination {
+  background: #07080a;
+}
+
+.destination::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  inset: 0 0 auto;
+  height: 16%;
+  background: linear-gradient(180deg, var(--bg-obsidian) 0%, transparent 100%);
+}
+
+.destination::after {
+  background:
+    radial-gradient(ellipse 56% 52% at 22% 76%, rgba(8, 9, 11, 0.82) 0%, rgba(8, 9, 11, 0.42) 55%, transparent 82%),
+    linear-gradient(0deg, #090b0cf5 0%, transparent 62%);
+  z-index: 2;
+}
+
+.earth-sky,
+.earth-horizon {
+  z-index: 0;
+}
+
+.earth-horizon img {
+  object-position: 50% 42%;
+}
+
+.sunlight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 46% 15% at 50% 42%, rgba(255, 214, 148, 0.56), transparent 95%);
+  z-index: 1;
+}
+
+@media (max-width: 900px) {
+  .planet-plate {
+    min-height: 440px;
+  }
+}
+
+@media (max-width: 700px) {
+  .cinematic-flight {
+    height: 185svh;
+  }
+
+  .cinematic-flight #departure-shot {
+    top: 85svh;
+  }
+
+  .hero-stage {
+    bottom: 18%;
+  }
+
+  .travel-stage .camera-frame {
+    left: 39%;
+  }
+
+  .travel-stage .subject-track {
+    transform-origin: 73% 65%;
+  }
+
+  .film-foot {
+    font-size: 10px;
+    letter-spacing: 0;
+    gap: 10px;
+    padding-block: 16px;
+  }
+
+  .opening .hero-actions .explore {
+    font-size: 14px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .film-foot a {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .footer-links a {
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .opening .hero-actions {
+    gap: 14px;
+  }
+
+  .nav-register {
+    font-size: 14px;
+  }
+
+  .opening h1 {
+    margin-block: 12px;
+  }
+
+  .astronaut-plate {
+    inset: auto;
+    height: 420px;
+    mask-image: linear-gradient(0deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+    -webkit-mask-image: linear-gradient(0deg, transparent 0%, #000 16%, #000 84%, transparent 100%);
+  }
+
+  .astronaut-stage .camera-frame {
+    width: max(100cqw, calc(100cqh * var(--ratio)));
+  }
+
+  .voyage-title {
+    padding-bottom: 12svh;
+  }
+
+  .planet-plate {
+    min-height: 390px;
+  }
+
+  .planet-plate .planet-subject {
+    inset: 32% -8% 0 -8%;
+    height: 68%;
+  }
+
+  .flight-flare,
+  .planet-stars,
+  .hero-thruster-glow,
+  .travel-thruster-glow {
+    display: none;
+  }
+}
+
+@media (max-height: 530px) {
+  .cinematic-flight {
+    height: auto;
+  }
+
+  .cinematic-flight .flight-screen {
+    position: relative;
+    height: auto;
+  }
+
+  .cinematic-flight .opening,
+  .cinematic-flight .voyage {
+    position: relative;
+    min-height: 600px;
+  }
+
+  .cinematic-flight .voyage {
+    visibility: visible;
+  }
+}

@@ -1,0 +1,118 @@
+/* ==========================================================================
+   Responsive Breakpoints — Desktop, Laptop, Tablet & Mobile
+   ========================================================================== */
+
+@media (max-width: 1080px) {
+  .about-grid,
+  .split-showcase,
+  .faq-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .split-sticky {
+    position: static;
+  }
+
+  .partners-grid,
+  .team-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .steps-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .nav-inner {
+    grid-template-columns: auto 1fr;
+    justify-content: space-between;
+  }
+
+  .nav-group {
+    display: none;
+  }
+
+  .nav-toggle {
+    display: inline-flex;
+    justify-self: end;
+  }
+
+  .hero-middle {
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 220px;
+    gap: 0.75rem;
+    margin: 1rem 0 auto;
+  }
+
+  .hero-plaque {
+    width: 100%;
+    max-width: 440px;
+    padding: 0.75rem 1rem;
+    transform: none;
+    background-color: rgba(30, 30, 36, 0.56);
+  }
+
+  .hero-plaque-label {
+    font-size: 0.88rem;
+  }
+
+  .timeline-scrim {
+    background:
+      linear-gradient(180deg, var(--bg-void) 0%, rgba(12, 12, 15, 0.84) 24%, rgba(12, 12, 15, 0.82) 76%, var(--bg-void) 100%);
+  }
+
+  .timeline-axis {
+    padding-left: 0;
+  }
+
+  .timeline-rail,
+  .phase-node {
+    display: none;
+  }
+
+  .timeline-phase {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--border-medium);
+  }
+
+  .timeline-phase.is-active {
+    border-left-color: var(--crimson-signal);
+  }
+
+  .phase-badge-btn {
+    justify-self: start;
+  }
+
+  .footer-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero-section {
+    padding-top: calc(var(--nav-height) + 1rem);
+  }
+
+  .hero-actions {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .hero-actions .btn {
+    width: 100%;
+  }
+
+  .partners-grid,
+  .team-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-marquee-wrap {
+    width: calc(100% - 2 * var(--gutter));
+  }
+}

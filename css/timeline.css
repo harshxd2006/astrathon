@@ -1,0 +1,131 @@
+/* ==========================================================================
+   Mission Timeline — Centralized IST Schedule, Status Indicators & Rail
+   ========================================================================== */
+
+.timeline-timezone {
+  display: inline-block;
+  margin-top: 0.85rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--coral-highlight);
+}
+
+.timeline-axis {
+  --axis-pad: 0px;
+  --badge-col: 96px;
+  --axis-gap: clamp(1.5rem, 3vw, 2.5rem);
+  max-width: 100%;
+}
+
+.timeline-list {
+  gap: clamp(2rem, 3.8vw, 3rem);
+}
+
+.timeline-phase {
+  opacity: 0.86;
+}
+
+.phase-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  margin-bottom: 0.45rem;
+}
+
+.phase-time {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  color: var(--text-primary);
+}
+
+.phase-status {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: var(--text-secondary);
+}
+
+.phase-status--ongoing {
+  border-color: var(--coral-highlight);
+  color: #151515;
+  background-color: var(--coral-highlight);
+}
+
+.phase-status--upcoming {
+  border-color: rgba(237, 186, 130, 0.45);
+  color: var(--coral-highlight);
+}
+
+.phase-status--completed {
+  opacity: 0.72;
+}
+
+.phase-label-kicker {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--coral-highlight);
+  margin-bottom: 0.25rem;
+}
+
+.phase-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.18rem, 1.75vw, 1.5rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.45rem;
+}
+
+.phase-desc {
+  font-family: var(--font-sans);
+  font-size: 0.96rem;
+  line-height: 1.68;
+  color: var(--text-secondary);
+  margin: 0 0 0.5rem;
+}
+
+.phase-venue {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .timeline-axis {
+    --badge-col: 84px;
+    --axis-gap: 1.25rem;
+  }
+
+  .timeline-rail,
+  .phase-node {
+    display: none;
+  }
+
+  .timeline-phase {
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+    padding-left: 1rem;
+    border-left: 1px solid var(--border-medium);
+  }
+
+  .timeline-phase.is-active {
+    border-left-color: var(--coral-highlight);
+  }
+
+  .phase-badge-btn {
+    justify-self: start;
+    min-height: 44px;
+    padding-inline: 1rem;
+  }
+}
