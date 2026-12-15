@@ -30,37 +30,38 @@ export function blackHoleOpeningSequence(gsap, blackHoleScene) {
     );
   }
 
-  // Masked ASTRATHON wordmark reveal
+  // Masked ASTRATHON wordmark reveal (fast initial paint for strong LCP)
   entrance
     .from(
       '#film-title span',
       {
-        yPercent: 106,
-        duration: 0.92
+        yPercent: 42,
+        opacity: 0.72,
+        duration: 0.65
       },
-      0.42
+      0.08
     )
     // Supporting eyebrow & logline
     .from(
       '.opening .chapter, .logline',
       {
-        y: 10,
+        y: 8,
         opacity: 0,
-        duration: 0.68,
-        stagger: 0.11
+        duration: 0.56,
+        stagger: 0.09
       },
-      0.88
+      0.32
     )
     // Controls & scroll metadata bar (non-blocking)
     .from(
       '.opening .hero-actions, .film-foot',
       {
-        y: 10,
+        y: 8,
         opacity: 0,
-        duration: 0.64,
-        stagger: 0.11
+        duration: 0.52,
+        stagger: 0.09
       },
-      1.08
+      0.48
     );
 
   return entrance;

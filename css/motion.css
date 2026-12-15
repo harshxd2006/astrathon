@@ -42,8 +42,8 @@ body {
   content: '';
   position: absolute;
   inset: auto 0 0 0;
-  height: 20%;
-  background: linear-gradient(180deg, transparent 0%, rgba(8, 11, 16, 0.72) 65%, #080b10 100%);
+  height: 16%;
+  background: linear-gradient(180deg, transparent 0%, rgba(8, 11, 16, 0.45) 55%, #080b10 100%);
   pointer-events: none;
   z-index: 4;
 }
@@ -218,9 +218,13 @@ body {
   display: block;
 }
 
-/* Exploration / Astronaut Seamless Feathered Composition */
+/* Exploration / Astronaut Seamless Feathered Overlap */
 .exploration {
-  background: #080b10;
+  position: relative;
+  z-index: 5;
+  margin-top: clamp(-14svh, -10vw, -6svh);
+  padding-top: clamp(7rem, 12vh, 10.5rem);
+  background: linear-gradient(180deg, transparent 0%, #080b10 14%, #080b10 100%);
 }
 
 .exploration::before {
@@ -229,8 +233,8 @@ body {
   z-index: 2;
   pointer-events: none;
   inset: 0 0 auto;
-  height: 18%;
-  background: linear-gradient(180deg, #080b10 0%, transparent 100%);
+  height: 14%;
+  background: linear-gradient(180deg, transparent 0%, rgba(8, 11, 16, 0.5) 60%, transparent 100%);
 }
 
 .exploration::after {
@@ -375,11 +379,16 @@ body {
 
 @media (max-width: 700px) {
   .cinematic-flight {
-    height: 185svh;
+    height: 210svh;
   }
 
   .cinematic-flight #departure-shot {
-    top: 85svh;
+    top: 96svh;
+  }
+
+  .exploration {
+    margin-top: -6svh;
+    padding-top: 2.5rem;
   }
 
   .hero-stage {

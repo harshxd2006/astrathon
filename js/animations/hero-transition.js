@@ -1,15 +1,19 @@
 /* ==========================================================================
-   Hero Transition — 5-Stage Scrubbed Black Hole Approach into Space Continuation
+   Hero Transition — Black Hole Approach, Wormhole Passage & Predictive Preload
    ========================================================================== */
 
 import { travelShot } from './spacecraft-travel';
 
-export function heroTransitionSequence(gsap, wide, blackHoleScene) {
+export function heroTransitionSequence(gsap, wide, blackHoleScene, perf, assetLoader) {
   const reel = document.querySelector('.flight-reel');
   if (!reel) return null;
 
   const opening = reel.querySelector('.opening');
   const travel = reel.querySelector('.voyage');
+  const wormhole = reel.querySelector('.wormhole-iris');
+  const cfg = perf ? perf.getConfig() : { wormholeTransition: wide ? 'rich' : 'balanced' };
+  const richWormhole = cfg.wormholeTransition === 'rich';
+
   reel.classList.add('cinematic-flight');
   if (travel) travel.inert = true;
 
@@ -28,6 +32,11 @@ export function heroTransitionSequence(gsap, wide, blackHoleScene) {
         if (blackHoleScene) {
           blackHoleScene.setActive(progress < 0.58);
         }
+        // Predictive pre-decoding of upcoming cinematic scenes before visibility
+        if (assetLoader) {
+          if (progress >= 0.42) assetLoader.prewarmSelector('#about');
+          if (progress >= 0.78) assetLoader.prewarmSelector('#challenges');
+        }
       },
       onLeave: () => {
         if (blackHoleScene) blackHoleScene.setActive(false);
@@ -38,15 +47,14 @@ export function heroTransitionSequence(gsap, wide, blackHoleScene) {
     }
   });
 
-  // Stage 01 & 02 (0.02 -> 0.42): Exit hero copy cleanly while black hole grows & warps space
+  // Stage 01 & 02 (0.04 -> 0.40): Exit hero copy cleanly
   sequence.to(
     '.opening-content, .film-foot',
-    { y: wide ? -56 : -22, autoAlpha: 0, duration: 0.22, stagger: 0.02 },
+    { y: wide ? -52 : -20, autoAlpha: 0, duration: 0.22, stagger: 0.02 },
     0.04
   );
 
   if (blackHoleScene) {
-    // Stage 02 -> 04: Continuous gravitational approach & passage into event horizon
     sequence
       .to(
         bhProxy,
@@ -75,22 +83,32 @@ export function heroTransitionSequence(gsap, wide, blackHoleScene) {
         0.34
       );
   } else {
-    // Static / Low-power fallback camera scale & dark horizon fade
     sequence
       .to(
         '.bh-fallback',
-        { scale: wide ? 1.38 : 1.24, xPercent: wide ? -5 : 0, duration: 0.48 },
+        { scale: wide ? 1.32 : 1.18, xPercent: wide ? -4 : 0, duration: 0.46 },
         0
       )
       .to('.black-hole-stage', { opacity: 0.08, duration: 0.16 }, 0.40);
   }
 
-  // Stage 04 -> 05 (0.48 -> 0.58): Blend dark singularity passage seamlessly into Departure
+  // Stage 04 Lightweight Radial Wormhole Iris Transition (GPU transform + opacity only)
+  if (wormhole && cfg.wormholeTransition !== 'fade') {
+    sequence
+      .fromTo(
+        wormhole,
+        { opacity: 0, scale: 0.42 },
+        { opacity: richWormhole ? 0.82 : 0.45, scale: richWormhole ? 1.55 : 1.15, duration: 0.14 },
+        0.38
+      )
+      .to(wormhole, { opacity: 0, scale: richWormhole ? 2.2 : 1.35, duration: 0.12 }, 0.51);
+  }
+
+  // Stage 04 -> 05: Seamless blend from Event Horizon passage into Departure
   sequence
     .to('#hero', { autoAlpha: 0, duration: 0.14 }, 0.45)
     .fromTo('.voyage', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.20 }, 0.47);
 
-  // Stage 05 Continuation: Second scene into Exploration (Astronaut)
   travelShot(sequence, wide);
 
   return () => {

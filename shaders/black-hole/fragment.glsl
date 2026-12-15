@@ -65,9 +65,10 @@ void main() {
   vec2 pTilt = rotate2D(p, 0.62);
   float radial = length(p);
 
-  // Smooth gravitational lensing deflection
+  // Smooth gravitational lensing coordinate deflection + subtle cursor attraction
   float lensFactor = (0.048 + 0.056 * uApproach) / (radial + 0.085);
-  vec2 pLensed = p - normalize(p + 1e-4) * lensFactor * 0.45;
+  vec2 cursorBend = uParallax * (0.016 / (radial + 0.25));
+  vec2 pLensed = p - normalize(p + 1e-4) * lensFactor * 0.45 + cursorBend;
 
   // Asymmetric curved almond-teardrop event horizon silhouette
   vec2 pHole = pTilt;

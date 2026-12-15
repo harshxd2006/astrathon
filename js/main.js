@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ASTRATHON Main Entry — Orchestrates Core Modules, UI & Scene Animations
+   ASTRATHON Main Entry — Coordinated Single-Clock Boot & UI Initialization
    ========================================================================== */
 
 import gsap from 'gsap';
@@ -9,6 +9,8 @@ import { TracksController } from './components/tracks';
 import { TimelineController } from './components/timeline';
 import { ContactFormController } from './components/contact-form';
 import { NavigationController } from './components/navigation';
+import { MissionProgressController } from './components/mission-progress';
+import { CosmicDiscoveryController } from './components/cosmic-discovery';
 import { PerformanceManager } from './core/performance-manager';
 import { SmoothScroll } from './core/smooth-scroll';
 import { AssetLoader } from './core/asset-loader';
@@ -30,7 +32,10 @@ ui.init();
 const contactForms = new ContactFormController();
 contactForms.init();
 
-const smoothScroll = new SmoothScroll(gsap, ScrollTrigger);
+const cosmicDiscovery = new CosmicDiscoveryController();
+cosmicDiscovery.init();
+
+const smoothScroll = new SmoothScroll(gsap, ScrollTrigger, perf);
 smoothScroll.init();
 
 const navigation = new NavigationController({
@@ -38,10 +43,15 @@ const navigation = new NavigationController({
 });
 navigation.init();
 
+const missionProgress = new MissionProgressController({
+  scrollToTarget: (selector) => smoothScroll.scrollToTarget(selector)
+});
+missionProgress.init();
+
 const assetLoader = new AssetLoader();
 assetLoader.init();
 
-const animations = new AnimationManager(gsap, ScrollTrigger, perf, smoothScroll, timelineCtrl);
+const animations = new AnimationManager(gsap, ScrollTrigger, perf, smoothScroll, timelineCtrl, assetLoader);
 animations.init();
 
 const yearEl = document.getElementById('footer-year');

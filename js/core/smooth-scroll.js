@@ -5,20 +5,26 @@
 import Lenis from 'lenis';
 
 export class SmoothScroll {
-  constructor(gsap, ScrollTrigger) {
+  constructor(gsap, ScrollTrigger, perf = null) {
     this.gsap = gsap;
     this.ScrollTrigger = ScrollTrigger;
+    this.perf = perf;
     this.lenis = null;
     this.tickerFn = null;
     this.mm = null;
+    this.unsubPerf = null;
   }
 
   init() {
     this.mm = this.gsap.matchMedia();
     this.mm.add('(prefers-reduced-motion: no-preference) and (pointer: fine)', () => {
+      if (this.perf && !this.perf.getConfig().smoothScroll) {
+        return;
+      }
+
       this.lenis = new Lenis({
         autoRaf: false,
-        duration: 1.15,
+        duration: 1.12,
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         prevent: (el) => Boolean(el.closest('.modal-backdrop, .mobile-drawer'))
       });
@@ -28,17 +34,33 @@ export class SmoothScroll {
       this.gsap.ticker.add(this.tickerFn);
       this.gsap.ticker.lagSmoothing(0);
 
+      if (this.perf) {
+        this.unsubPerf = this.perf.onChange((cfg) => {
+          if (!cfg.smoothScroll && this.lenis) {
+            this.disableLenis();
+          }
+        });
+      }
+
       return () => {
-        if (this.tickerFn) {
-          this.gsap.ticker.remove(this.tickerFn);
-          this.tickerFn = null;
-        }
-        if (this.lenis) {
-          this.lenis.destroy();
-          this.lenis = null;
+        this.disableLenis();
+        if (this.unsubPerf) {
+          this.unsubPerf();
+          this.unsubPerf = null;
         }
       };
     });
+  }
+
+  disableLenis() {
+    if (this.tickerFn) {
+      this.gsap.ticker.remove(this.tickerFn);
+      this.tickerFn = null;
+    }
+    if (this.lenis) {
+      this.lenis.destroy();
+      this.lenis = null;
+    }
   }
 
   scrollToTarget(selector) {

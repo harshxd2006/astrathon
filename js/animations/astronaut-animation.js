@@ -25,12 +25,18 @@ export function astronautScene(gsap, wide, perf) {
 
   path
     .fromTo(
+      plate,
+      { opacity: 0.25 },
+      { opacity: 1, duration: 0.28, ease: 'sine.out' },
+      0
+    )
+    .fromTo(
       track,
       {
-        xPercent: wide ? 18 : 8,
-        yPercent: 18,
-        scale: 0.82,
-        rotation: 4.2
+        xPercent: wide ? 14 : 6,
+        yPercent: wide ? 14 : 10,
+        scale: 0.86,
+        rotation: 3.4
       },
       {
         xPercent: 0,
@@ -38,7 +44,8 @@ export function astronautScene(gsap, wide, perf) {
         scale: 0.99,
         rotation: 0,
         duration: 0.52
-      }
+      },
+      0
     )
     .to(track, {
       xPercent: wide ? -8 : -4,
@@ -46,11 +53,11 @@ export function astronautScene(gsap, wide, perf) {
       scale: 1.06,
       rotation: -2.4,
       duration: 0.48
-    })
+    }, 0.52)
     .fromTo(
       field,
-      { scale: 1.08, yPercent: 1.6 },
-      { scale: 1.12, yPercent: -1.8, duration: 1 },
+      { scale: 1.06, yPercent: 1.6 },
+      { scale: 1.11, yPercent: -1.8, duration: 1 },
       0
     );
 

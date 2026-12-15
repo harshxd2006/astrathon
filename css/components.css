@@ -492,3 +492,166 @@
     padding: 0;
   }
 }
+
+/* ==========================================================================
+   5. Discreet Expedition Progress Rail (Desktop) & Thin Line (Mobile)
+   ========================================================================== */
+
+.mission-progress {
+  position: fixed;
+  right: clamp(0.75rem, 1.35vw, 1.5rem);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 45;
+  pointer-events: none;
+}
+
+.mission-progress-line {
+  position: absolute;
+  right: 5.5px;
+  top: 8px;
+  bottom: 8px;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.14) 15%, rgba(255, 255, 255, 0.14) 85%, transparent);
+}
+
+.mission-progress-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.mission-progress-btn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  background: transparent;
+  border: 0;
+  padding: 0.2rem 0;
+  cursor: pointer;
+  color: rgba(242, 240, 234, 0.34);
+  transition: color 0.25s ease;
+}
+
+.mission-progress-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(7, 8, 10, 0.86);
+  opacity: 0;
+  transform: translateX(6px);
+  transition: opacity 0.24s ease, transform 0.24s var(--ease-cinematic);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.mission-progress-btn:hover,
+.mission-progress-btn:focus-visible,
+.mission-progress-btn.is-active {
+  color: var(--coral-highlight);
+}
+
+.mission-progress-btn:hover .mission-progress-label,
+.mission-progress-btn:focus-visible .mission-progress-label {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.mission-progress-btn .mp-ring {
+  opacity: 0;
+  transform-origin: center;
+  transition: opacity 0.24s ease;
+}
+
+.mission-progress-btn.is-active .mp-ring,
+.mission-progress-btn:hover .mp-ring {
+  opacity: 0.9;
+}
+
+.mission-progress-mobile {
+  display: none;
+}
+
+@media (max-width: 1080px) {
+  .mission-progress {
+    display: none;
+  }
+
+  .mission-progress-mobile {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    z-index: calc(var(--z-nav) + 1);
+    pointer-events: none;
+  }
+
+  .mission-progress-mobile-fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, rgba(231, 184, 135, 0.35), var(--coral-highlight));
+    transform-origin: left center;
+    transform: scaleX(0);
+  }
+}
+
+/* ==========================================================================
+   6. Lightweight Radial Wormhole Iris & Cosmic Discovery Footnote
+   ========================================================================== */
+
+.wormhole-iris {
+  position: absolute;
+  inset: -12%;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(circle at 60% 48%, rgba(6, 7, 9, 0.96) 0%, rgba(10, 12, 16, 0.85) 26%, rgba(231, 184, 135, 0.14) 44%, transparent 66%);
+  transform-origin: 58% 48%;
+}
+
+.footer-cosmic {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.cosmic-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(242, 240, 234, 0.44);
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.cosmic-trigger:hover,
+.cosmic-trigger:focus-visible {
+  color: var(--coral-highlight);
+  background: rgba(242, 240, 234, 0.08);
+}
+
+.cosmic-note {
+  margin: 0.85rem 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  line-height: 1.55;
+  color: var(--coral-highlight);
+}

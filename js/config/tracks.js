@@ -12,6 +12,7 @@ export const CHALLENGE_TRACKS = [
     keywords: ['Quantum Systems', 'Photonics', 'Scientific Instruments'],
     previewDesktop: new URL('../../assets/images/desktop/01-spacecraft-hero.webp', import.meta.url).href,
     previewMobile: new URL('../../assets/images/mobile/01-spacecraft-hero.webp', import.meta.url).href,
+    desktopWidth: 1213,
     previewCaption: 'Instrumentation, photonics & precision quantum systems'
   },
   {
@@ -23,6 +24,7 @@ export const CHALLENGE_TRACKS = [
     keywords: ['Deep Space', 'Planetary Science', 'Astronomical Data'],
     previewDesktop: new URL('../../assets/images/desktop/02-spacecraft-departure.webp', import.meta.url).href,
     previewMobile: new URL('../../assets/images/mobile/02-spacecraft-departure.webp', import.meta.url).href,
+    desktopWidth: 1536,
     previewCaption: 'Deep-space exploration, orbital dynamics & cosmic telemetry'
   },
   {
@@ -34,6 +36,7 @@ export const CHALLENGE_TRACKS = [
     keywords: ['Earth Observation', 'Atmospheric Physics', 'Clean Energy'],
     previewDesktop: new URL('../../assets/images/desktop/05-earth-horizon.webp', import.meta.url).href,
     previewMobile: new URL('../../assets/images/mobile/05-earth-horizon.webp', import.meta.url).href,
+    desktopWidth: 1920,
     previewCaption: 'Atmospheric limb, Earth observation & planetary energy balance'
   },
   {
@@ -45,6 +48,7 @@ export const CHALLENGE_TRACKS = [
     keywords: ['Experimental Physics', 'Scientific Tooling', 'Open Frontier'],
     previewDesktop: new URL('../../assets/images/desktop/03-floating-astronaut.webp', import.meta.url).href,
     previewMobile: new URL('../../assets/images/mobile/03-floating-astronaut.webp', import.meta.url).href,
+    desktopWidth: 1024,
     previewCaption: 'Experimental frontier, laboratory systems & open inquiry'
   }
 ];

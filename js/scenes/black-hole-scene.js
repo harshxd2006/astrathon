@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Black Hole WebGL Scene — Lightweight Analytic Relativistic Shader Stage
+   Black Hole WebGL Scene — Adaptive Quality, Deferred Compile & Cursor Lens
    ========================================================================== */
 
 import vertexSource from '../../shaders/black-hole/vertex.glsl?raw';
@@ -20,8 +20,7 @@ export class BlackHoleScene {
     this.hidden = document.hidden;
     this.lastFrameTs = 0;
     this.elapsed = 0;
-    this.slowFrames = 0;
-    this.resolutionScale = 1.0;
+    this.unsubPerf = null;
 
     this.state = {
       approach: 0,
@@ -40,7 +39,9 @@ export class BlackHoleScene {
   }
 
   init() {
-    if (!this.canvas || this.perf?.prefersReducedMotion || this.perf?.saveData) {
+    const cfg = this.perf?.getConfig();
+    if (!this.canvas || this.perf?.prefersReducedMotion || this.perf?.saveData || cfg?.tier === 'lite') {
+      this.stageEl?.classList.add('is-fallback');
       return false;
     }
 
@@ -52,11 +53,29 @@ export class BlackHoleScene {
 
     this.handleResize();
     window.addEventListener('resize', this.onResize, { passive: true });
-    if (window.matchMedia('(hover: hover)').matches && this.perf?.isRichDesktop) {
+    if (window.matchMedia('(hover: hover)').matches && cfg?.cursorGravity) {
       window.addEventListener('pointermove', this.onPointerMove, { passive: true });
     }
     this.canvas.addEventListener('webglcontextlost', this.onContextLost);
     this.canvas.addEventListener('webglcontextrestored', this.onContextRestored);
+
+    if (this.perf) {
+      this.unsubPerf = this.perf.onChange((nextCfg) => {
+        if (nextCfg.tier === 'lite') {
+          this.stopLoop();
+          this.stageEl?.classList.remove('is-webgl-ready');
+          this.stageEl?.classList.add('is-fallback');
+          window.removeEventListener('pointermove', this.onPointerMove);
+          return;
+        }
+        if (!nextCfg.cursorGravity) {
+          this.state.targetParallaxX = 0;
+          this.state.targetParallaxY = 0;
+          window.removeEventListener('pointermove', this.onPointerMove);
+        }
+        this.handleResize();
+      });
+    }
 
     this.stageEl?.classList.add('is-webgl-ready');
     this.renderFrame(0);
@@ -132,9 +151,8 @@ export class BlackHoleScene {
     const rect = this.canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
 
-    const isCompactOrLowPower = !this.perf?.isRichDesktop || window.innerWidth <= 900;
-    const baseDpr = isCompactOrLowPower ? 1.0 : Math.min(window.devicePixelRatio || 1, 1.5);
-    const dpr = Math.max(0.7, baseDpr * this.resolutionScale);
+    const cfg = this.perf?.getConfig();
+    const dpr = Math.min(window.devicePixelRatio || 1, cfg?.dprCap || 1.0);
     const width = Math.max(1, Math.round(rect.width * dpr));
     const height = Math.max(1, Math.round(rect.height * dpr));
 
@@ -146,10 +164,11 @@ export class BlackHoleScene {
   }
 
   handlePointerMove(e) {
+    if (!this.perf?.getConfig().cursorGravity || !this.active) return;
     const nx = (e.clientX / Math.max(window.innerWidth, 1) - 0.5) * 2;
     const ny = (e.clientY / Math.max(window.innerHeight, 1) - 0.5) * -2;
-    this.state.targetParallaxX = nx;
-    this.state.targetParallaxY = ny;
+    this.state.targetParallaxX = Math.max(-1, Math.min(1, nx));
+    this.state.targetParallaxY = Math.max(-1, Math.min(1, ny));
   }
 
   handleContextLost(e) {
@@ -160,7 +179,7 @@ export class BlackHoleScene {
   }
 
   handleContextRestored() {
-    if (this.destroyed) return;
+    if (this.destroyed || this.perf?.getConfig().tier === 'lite') return;
     if (this.setupWebGL()) {
       this.stageEl?.classList.remove('is-fallback');
       this.stageEl?.classList.add('is-webgl-ready');
@@ -181,7 +200,7 @@ export class BlackHoleScene {
     const next = Boolean(flag);
     if (this.active === next) return;
     this.active = next;
-    if (this.active && !this.hidden) {
+    if (this.active && !this.hidden && this.perf?.getConfig().tier !== 'lite') {
       this.lastFrameTs = 0;
       this.startLoop();
     } else {
@@ -191,7 +210,7 @@ export class BlackHoleScene {
 
   setHidden(flag) {
     this.hidden = Boolean(flag);
-    if (!this.hidden && this.active) {
+    if (!this.hidden && this.active && this.perf?.getConfig().tier !== 'lite') {
       this.lastFrameTs = 0;
       this.startLoop();
     } else {
@@ -204,10 +223,10 @@ export class BlackHoleScene {
     if (!gl || !this.program || gl.isContextLost()) return;
 
     this.elapsed += dtSeconds;
-    this.state.parallaxX += (this.state.targetParallaxX - this.state.parallaxX) * 0.06;
-    this.state.parallaxY += (this.state.targetParallaxY - this.state.parallaxY) * 0.06;
+    this.state.parallaxX += (this.state.targetParallaxX - this.state.parallaxX) * 0.055;
+    this.state.parallaxY += (this.state.targetParallaxY - this.state.parallaxY) * 0.055;
 
-    const quality = !this.perf?.isRichDesktop || window.innerWidth <= 900 ? 0.55 : 1.0;
+    const quality = this.perf?.getConfig().shaderQuality ?? 0.55;
 
     gl.uniform1f(this.uniforms.uTime, this.elapsed);
     gl.uniform1f(this.uniforms.uApproach, this.state.approach);
@@ -224,20 +243,12 @@ export class BlackHoleScene {
       return;
     }
 
-    const dt = this.lastFrameTs ? Math.min(0.05, (now - this.lastFrameTs) / 1000) : 0.016;
     const frameMs = this.lastFrameTs ? now - this.lastFrameTs : 16.6;
+    const dt = this.lastFrameTs ? Math.min(0.05, frameMs / 1000) : 0.016;
     this.lastFrameTs = now;
 
-    // Adaptive resolution safeguard on low-FPS devices
-    if (frameMs > 30 && this.resolutionScale > 0.72) {
-      this.slowFrames += 1;
-      if (this.slowFrames > 14) {
-        this.resolutionScale = 0.72;
-        this.slowFrames = 0;
-        this.handleResize();
-      }
-    } else if (frameMs < 20 && this.slowFrames > 0) {
-      this.slowFrames -= 1;
+    if (this.perf) {
+      this.perf.recordFrameDelta(frameMs);
     }
 
     this.renderFrame(dt);
@@ -246,6 +257,7 @@ export class BlackHoleScene {
 
   startLoop() {
     if (this.rafId || this.destroyed || !this.active || this.hidden) return;
+    if (this.perf?.getConfig().tier === 'lite') return;
     this.rafId = window.requestAnimationFrame(this.tick);
   }
 
@@ -259,6 +271,7 @@ export class BlackHoleScene {
   destroy() {
     this.destroyed = true;
     this.stopLoop();
+    if (this.unsubPerf) this.unsubPerf();
     window.removeEventListener('resize', this.onResize);
     window.removeEventListener('pointermove', this.onPointerMove);
     this.canvas?.removeEventListener('webglcontextlost', this.onContextLost);

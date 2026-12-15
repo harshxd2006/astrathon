@@ -1,10 +1,30 @@
 /* ==========================================================================
-   Asset Loader — Progressive Decode & Pre-Warming for Upcoming Scenes
+   Asset Loader — Predictive Preloading & Non-Blocking Decode Ahead of Scenes
    ========================================================================== */
 
 export class AssetLoader {
   constructor() {
     this.observers = [];
+    this.prewarmed = new Set();
+  }
+
+  prewarmSelector(selector) {
+    if (!selector || this.prewarmed.has(selector)) return;
+    const container = document.querySelector(selector);
+    if (!container) return;
+    this.prewarmed.add(selector);
+
+    container.querySelectorAll('img').forEach((img) => {
+      if (img.dataset.src && !img.getAttribute('src')) {
+        img.src = img.dataset.src;
+      }
+      if (img.loading === 'lazy') {
+        img.loading = 'eager';
+      }
+      if (typeof img.decode === 'function') {
+        img.decode().catch(() => {});
+      }
+    });
   }
 
   init() {
@@ -16,14 +36,17 @@ export class AssetLoader {
         (entries) => {
           if (!entries.some((entry) => entry.isIntersecting)) return;
           observer.disconnect();
-          stage.querySelectorAll('img[loading="lazy"]').forEach((img) => {
-            img.loading = 'eager';
+          stage.querySelectorAll('img').forEach((img) => {
+            if (img.dataset.src && !img.getAttribute('src')) {
+              img.src = img.dataset.src;
+            }
+            if (img.loading === 'lazy') img.loading = 'eager';
             if (typeof img.decode === 'function') {
               img.decode().catch(() => {});
             }
           });
         },
-        { rootMargin: '600px 0px' }
+        { rootMargin: '900px 0px' }
       );
       observer.observe(stage);
       this.observers.push(observer);
@@ -33,5 +56,6 @@ export class AssetLoader {
   destroy() {
     this.observers.forEach((obs) => obs.disconnect());
     this.observers = [];
+    this.prewarmed.clear();
   }
 }
