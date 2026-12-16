@@ -88,7 +88,7 @@ export class TimelineController {
 
       const venue = document.createElement('p');
       venue.className = 'phase-venue';
-      venue.textContent = `Location: ${item.venue} Â· ${item.notes}`;
+      venue.textContent = `Location: ${item.venue} · ${item.notes}`;
 
       const details = document.createElement('details');
       const summary = document.createElement('summary');
