@@ -96,22 +96,6 @@ When connected via `DATABASE_URL`, `server/db.js` also executes `CREATE TABLE IF
 
 ---
 
-## Environment Variables (`.env.example`)
-
-| Variable | Required | Description |
-| :--- | :---: | :--- |
-| `PORT` | No | Express server port (default `3001`) |
-| `DATABASE_URL` | Yes* | PostgreSQL / Supabase pooler URI (*or provide Supabase REST pair below) |
-| `DATABASE_SSL` | No | Set `true` for Supabase or TLS-enforced PostgreSQL |
-| `SUPABASE_URL` | Optional* | Supabase project URL for server-side REST mode |
-| `SUPABASE_SERVICE_ROLE_KEY` | Optional* | Supabase service-role secret key (never expose to browser) |
-| `ORGANIZER_API_TOKEN` | Recommended | Secret Bearer token protecting `/api/admin/submissions` (`openssl rand -hex 32`) |
-| `CORS_ORIGIN` | No | Comma-separated origin allowlist when hosting frontend separately from API |
-| `RATE_LIMIT_MAX` | No | Max contact/registration requests per window per IP (default `5`) |
-| `RATE_LIMIT_WINDOW_MS` | No | Rate-limit window in milliseconds (default `900000` = 15 min) |
-| `RESEND_API_KEY` | Optional | Resend API key for optional organizer email alerts |
-| `NOTIFY_FROM_EMAIL` | Optional | Verified sender address for organizer notifications |
-| `NOTIFY_TO_EMAIL` | Optional | Comma-separated organizer recipient email(s) |
 
 ---
 
@@ -186,18 +170,5 @@ One scroll-scrubbed GSAP timeline moves the framing across the ring plane. Both 
 
 ---
 
-## Mobile Performance & Reduced Motion Considerations
 
-- At 700px and below, Saturn uses a single small photographic plate with a shorter camera move and separate starfield. Reduced-motion and data-saver visits retain the static composition.
-- Animations animate only GPU-composited properties (`transform` and `opacity`), avoid full-screen continuous canvas/WebGL loops or blurred filters over scroll, and inspect `prefers-reduced-motion: reduce` in `js/animations/saturn-animation.js`, `track-animation.js`, and `timeline-animation.js` to reveal static compositions cleanly without scroll scrubbing.
 
----
-
-## Deployment Notes
-
-- **Combined Node Host (Render, Railway, Fly.io, VPS)**:
-  1. Build frontend assets: `npm run build`.
-  2. Configure `.env` variables in the host dashboard.
-  3. Run `npm start` (`node server/index.js`), which serves both `/api/*` and the compiled `dist/` frontend.
-- **Vercel / Serverless**:
-  - `api/contact.js` and `api/submissions.js` export Express-backed handlers alongside the static Vite `dist/` build; configure all environment variables (`DATABASE_URL`, `ORGANIZER_API_TOKEN`, optional `RESEND_API_KEY`) in the Vercel project settings.
