@@ -11,23 +11,12 @@ body {
   position: relative;
 }
 
-.flight-reel #departure-shot {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  height: 1px;
-}
-
-/* Desktop: 255svh total -> 155svh active scrubbed departure & travel sequence */
+/* Compact flight transition into the challenges section. */
 .cinematic-flight {
-  height: 255svh;
-  background: #080b10;
+  height: 125svh;
+  background: transparent;
 }
 
-.cinematic-flight #departure-shot {
-  top: 128svh;
-  bottom: auto;
-}
 
 .cinematic-flight .flight-screen {
   position: sticky;
@@ -178,13 +167,13 @@ body {
 .mission-copy .chapter,
 .planet-copy .chapter,
 .destination-copy .chapter {
-  font-size: clamp(12px, 0.95vw, 15px);
+  font-size: clamp(0.9375rem, calc(0.88rem + 0.18vw), 1.0625rem);
   color: #ffe3bd;
-  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.85);
+  text-shadow: none;
 }
 
 .opening .logline {
-  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.65);
+  text-shadow: none;
 }
 
 .lens-story, .thrust-copy {
@@ -309,7 +298,7 @@ body {
 .planet-stars {
   position: absolute;
   inset: -12% -16% -8% -24%;
-  background: url('../assets/images/motion/star-field.webp') center / cover no-repeat;
+
   opacity: 0.28;
   pointer-events: none;
   mask-image: radial-gradient(ellipse 75% 75% at 50% 50%, #000 35%, transparent 90%);
@@ -404,12 +393,9 @@ body {
 
 @media (max-width: 700px) {
   .cinematic-flight {
-    height: 210svh;
+    height: 120svh;
   }
 
-  .cinematic-flight #departure-shot {
-    top: 96svh;
-  }
 
   .exploration {
     margin-top: -6svh;

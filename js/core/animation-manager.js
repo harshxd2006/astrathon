@@ -5,20 +5,16 @@
 import { BlackHoleScene } from '../scenes/black-hole-scene';
 import { blackHoleOpeningSequence } from '../animations/black-hole-animation';
 import { heroTransitionSequence } from '../animations/hero-transition';
-import { astronautScene } from '../animations/astronaut-animation';
-import { saturnFlyby } from '../animations/saturn-animation';
 import { trackAnimations } from '../animations/track-animation';
 import { timelineAnimations } from '../animations/timeline-animation';
-import { earthArrival } from '../animations/earth-horizon-animation';
 
 export class AnimationManager {
-  constructor(gsap, ScrollTrigger, perf, smoothScroll, timelineCtrl, assetLoader = null) {
+  constructor(gsap, ScrollTrigger, perf, smoothScroll, timelineCtrl) {
     this.gsap = gsap;
     this.ScrollTrigger = ScrollTrigger;
     this.perf = perf;
     this.smoothScroll = smoothScroll;
     this.timelineCtrl = timelineCtrl;
-    this.assetLoader = assetLoader;
     this.mm = null;
     this.onVisibility = null;
     this.onOrientation = null;
@@ -34,7 +30,7 @@ export class AnimationManager {
     const hasCanvas = Boolean(bhStage && bhCanvas);
 
     if (hasCanvas) {
-      this.blackHoleScene = new BlackHoleScene(bhStage, bhCanvas, perf);
+      this.blackHoleScene = new BlackHoleScene(bhStage, bhCanvas, perf, gsap.ticker);
     }
 
     this.mm = gsap.matchMedia();
@@ -47,6 +43,7 @@ export class AnimationManager {
         tall: '(min-height: 531px)'
       },
       (context) => {
+        this.blackHoleScene?.resetView();
         if (!context.conditions.motion || perf.saveData) return;
 
         const wide = context.conditions.wide && perf.isRichDesktop;
@@ -54,18 +51,32 @@ export class AnimationManager {
         const sceneRef = this.blackHoleScene;
 
         if (context.conditions.tall) {
-          const releaseFlight = heroTransitionSequence(gsap, wide, sceneRef, perf, this.assetLoader);
+          const releaseFlight = heroTransitionSequence(gsap, wide, sceneRef);
           if (releaseFlight) cleanups.push(releaseFlight);
+        }
+
+        if (sceneRef) {
+          const finaleTrigger = ScrollTrigger.create({
+            trigger: document.documentElement,
+            start: 'top top',
+            end: 'bottom bottom',
+            scrub: true,
+            onUpdate: ({ progress }) => {
+              sceneRef.setPageScroll(progress);
+              // Keep balanced readability intensity across content sections, then swell smoothly at Register/Footer
+              if (progress > 0.78) {
+                const finaleRamp = (progress - 0.78) / 0.22;
+                sceneRef.setIntensity(0.72 + finaleRamp * 0.22);
+              } else if (!context.conditions.tall || window.scrollY > window.innerHeight * 1.9) {
+                sceneRef.setIntensity(0.72);
+              }
+            }
+          });
+          cleanups.push(() => finaleTrigger.kill());
         }
 
         const heroTl = blackHoleOpeningSequence(gsap, sceneRef);
         if (heroTl) cleanups.push(() => heroTl.kill());
-
-        const releaseAstronaut = astronautScene(gsap, wide, perf);
-        if (releaseAstronaut) cleanups.push(releaseAstronaut);
-
-        const releaseSaturn = saturnFlyby(gsap, wide, perf);
-        if (releaseSaturn) cleanups.push(releaseSaturn);
 
         const releaseTracks = trackAnimations(gsap, wide);
         if (releaseTracks) cleanups.push(releaseTracks);
@@ -73,22 +84,16 @@ export class AnimationManager {
         const releaseTimeline = timelineAnimations(gsap, ScrollTrigger, timelineCtrl, wide);
         if (releaseTimeline) cleanups.push(releaseTimeline);
 
-        const releaseEarth = earthArrival(gsap, wide);
-        if (releaseEarth) cleanups.push(releaseEarth);
-
         const revealEls = gsap.utils.toArray('[data-reveal]');
         revealEls.forEach((el) => {
-          const delay = parseFloat(el.getAttribute('data-reveal-delay') || '0');
           const tween = gsap.from(el, {
-            y: 16,
-            opacity: 0,
-            duration: 0.62,
-            delay,
+            opacity: 0.25,
+            duration: 0.42,
             ease: 'power2.out',
             scrollTrigger: {
               trigger: el,
-              start: 'top 88%',
-              toggleActions: 'play none none reverse'
+              start: 'top 92%',
+              once: true
             }
           });
           cleanups.push(() => {

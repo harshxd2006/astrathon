@@ -4,8 +4,8 @@
 
 const EXPEDITION_STAGES = [
   { id: 'hero', code: '01', label: 'Horizon' },
-  { id: 'about', code: '02', label: 'Exploration' },
-  { id: 'challenges', code: '03', label: 'Tracks' },
+  { id: 'challenges', code: '02', label: 'Tracks' },
+  { id: 'participate', code: '03', label: 'Participate' },
   { id: 'timeline', code: '04', label: 'Timeline' },
   { id: 'prizes', code: '05', label: 'Awards' },
   { id: 'register', code: '06', label: 'Destination' }

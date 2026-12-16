@@ -18,7 +18,7 @@ export const EVENT_TIMELINE = [
     phaseTitle: 'Registration',
     title: 'Registration Opens & Closes',
     description:
-      'Participant registration, track preference submission, and initial squad applications.',
+      'Participant registration, track preference submission, and initial team applications.',
     startIso: null,
     endIso: null,
     displayTime: 'To be announced',

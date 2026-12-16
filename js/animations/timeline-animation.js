@@ -24,8 +24,10 @@ export function timelineAnimations(gsap, ScrollTrigger, controller, wide) {
     const a = samples[lo], b = samples[hi];
     const t = Math.max(0, Math.min(1, (y - a.y) / (b.y - a.y || 1)));
     const x = a.x + (b.x - a.x) * t;
-    const angle = Math.atan2(b.y-a.y, b.x-a.x) * 180 / Math.PI;
-    craft.setAttribute('transform', `translate(${x} ${y}) rotate(${angle}) scale(${wide ? 1 : .78})`);
+    const angle = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+    if (craft) {
+      craft.setAttribute('transform', `translate(${x} ${y}) rotate(${angle}) scale(${wide ? 1 : .78})`);
+    }
     path.style.strokeDashoffset = 1 - (lo + t) / (samples.length - 1);
     const next = controller.nodeHeights.reduce((closest, v, i, heights) =>
       Math.abs(y-v) < Math.abs(y-heights[closest]) ? i : closest, 0);
@@ -54,12 +56,10 @@ export function timelineAnimations(gsap, ScrollTrigger, controller, wide) {
     scrollTrigger:{trigger:axis,start:'top 55%',end:'bottom 55%',scrub:.22,invalidateOnRefresh:true}
   });
   const title = maskedLines(gsap, document.querySelector('#timeline h2'));
-  const orbit = wide && gsap.fromTo('.schedule-planet',{yPercent:-4},{yPercent:8,ease:'none',
-    scrollTrigger:{trigger:'#timeline .timeline-header',start:'top bottom',end:'bottom top',scrub:true}});
   return () => {
     axis.removeEventListener('trajectorylayout', remeasure);
     axis.classList.remove('has-flight');
-    for(const tween of [flight,title,orbit]) if(tween){tween.scrollTrigger?.kill();tween.kill();}
+    for(const tween of [flight,title]) if(tween){tween.scrollTrigger?.kill();tween.kill();}
     path.style.removeProperty('stroke-dashoffset');
   };
 }

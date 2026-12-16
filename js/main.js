@@ -3,7 +3,6 @@
    ========================================================================== */
 
 import gsap from 'gsap';
-import { initSpacetime } from './experiments/spacetime-curvature';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { InteractionsController } from './components/interactions';
 import { TracksController } from './components/tracks';
@@ -14,13 +13,12 @@ import { MissionProgressController } from './components/mission-progress';
 import { CosmicDiscoveryController } from './components/cosmic-discovery';
 import { PerformanceManager } from './core/performance-manager';
 import { SmoothScroll } from './core/smooth-scroll';
-import { AssetLoader } from './core/asset-loader';
+
 import { AnimationManager } from './core/animation-manager';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const perf = new PerformanceManager();
-initSpacetime(gsap, perf);
 
 const tracksCtrl = new TracksController(gsap);
 tracksCtrl.init();
@@ -50,10 +48,7 @@ const missionProgress = new MissionProgressController({
 });
 missionProgress.init();
 
-const assetLoader = new AssetLoader();
-assetLoader.init();
-
-const animations = new AnimationManager(gsap, ScrollTrigger, perf, smoothScroll, timelineCtrl, assetLoader);
+const animations = new AnimationManager(gsap, ScrollTrigger, perf, smoothScroll, timelineCtrl);
 animations.init();
 
 const yearEl = document.getElementById('footer-year');

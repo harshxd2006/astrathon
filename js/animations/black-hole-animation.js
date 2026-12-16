@@ -18,16 +18,6 @@ export function blackHoleOpeningSequence(gsap, blackHoleScene) {
       },
       0.05
     );
-  } else {
-    entrance.from(
-      '.bh-fallback',
-      {
-        opacity: 0.25,
-        scale: 1.05,
-        duration: 1.1
-      },
-      0
-    );
   }
 
   // Masked ASTRATHON wordmark reveal (fast initial paint for strong LCP)

@@ -4,20 +4,13 @@
 
 import { CHALLENGE_TRACKS } from '../config/tracks';
 import { SPECIAL_AWARDS, PRIZE_TIERS } from '../config/awards';
-import { animateTrackPreviewSwap } from '../animations/track-animation';
+import { animateTrackDescription } from '../animations/track-animation';
 
 export class TracksController {
   constructor(gsap) {
     this.gsap = gsap;
     this.activeIndex = 0;
-    this.swapRequestId = 0;
-    this.decodedCache = new Set();
     this.listEl = document.getElementById('tracks-list');
-    this.previewImg = document.getElementById('track-preview-img');
-    this.previewSource = document.getElementById('track-preview-source');
-    this.previewNumber = document.getElementById('track-preview-number');
-    this.previewTitle = document.getElementById('track-preview-title');
-    this.previewCaption = document.getElementById('track-preview-caption');
     this.awardsGrid = document.getElementById('awards-grid');
     this.prizeTiersEl = document.getElementById('prize-tiers-list');
   }
@@ -68,25 +61,6 @@ export class TracksController {
       const panelInner = document.createElement('div');
       panelInner.className = 'track-panel-inner';
 
-      const mobileVisual = document.createElement('div');
-      mobileVisual.className = 'track-mobile-visual';
-      const mobileImg = document.createElement('img');
-      const srcsetVal = `${track.previewMobile} 960w, ${track.previewDesktop} ${track.desktopWidth || 1280}w`;
-      if (window.innerWidth <= 960 || idx === 0) {
-        mobileImg.srcset = srcsetVal;
-        mobileImg.sizes = '(max-width: 960px) 92vw, 640px';
-        mobileImg.src = track.previewMobile;
-      } else {
-        mobileImg.dataset.src = track.previewMobile;
-        mobileImg.dataset.srcset = srcsetVal;
-      }
-      mobileImg.alt = track.previewCaption;
-      mobileImg.loading = 'lazy';
-      mobileImg.decoding = 'async';
-      mobileImg.width = 960;
-      mobileImg.height = 600;
-      mobileVisual.appendChild(mobileImg);
-
       const desc = document.createElement('p');
       desc.className = 'track-desc';
       desc.textContent = track.summary;
@@ -100,7 +74,7 @@ export class TracksController {
         tagsWrap.appendChild(tag);
       });
 
-      panelInner.append(mobileVisual, desc, tagsWrap);
+      panelInner.append(desc, tagsWrap);
       panel.appendChild(panelInner);
       item.append(trigger, panel);
       this.listEl.appendChild(item);
@@ -167,7 +141,6 @@ export class TracksController {
 
       if (supportsHover) {
         btn.addEventListener('pointerenter', () => {
-          this.preloadTrackImage(idx);
           if (window.innerWidth > 960 && this.activeIndex !== idx) {
             this.selectTrack(idx, true);
           }
@@ -190,34 +163,11 @@ export class TracksController {
     });
   }
 
-  preloadTrackImage(index) {
-    const track = CHALLENGE_TRACKS[index];
-    if (!track) return Promise.resolve();
-    const highDensity = (window.devicePixelRatio || 1) >= 1.5;
-    const src = window.innerWidth <= 640 && !highDensity ? track.previewMobile : track.previewDesktop;
-    if (this.decodedCache.has(src)) return Promise.resolve();
-
-    const pre = new Image();
-    pre.decoding = 'async';
-    pre.src = src;
-    const done = typeof pre.decode === 'function'
-      ? pre.decode().catch(() => {})
-      : new Promise((res) => {
-          pre.onload = res;
-          pre.onerror = res;
-        });
-
-    return done.then(() => {
-      this.decodedCache.add(src);
-    });
-  }
-
-  async selectTrack(index, animate) {
+  selectTrack(index, animate) {
     const track = CHALLENGE_TRACKS[index];
     if (!track || !this.listEl) return;
 
     this.activeIndex = index;
-    const reqId = ++this.swapRequestId;
 
     const items = Array.from(this.listEl.querySelectorAll('.track-item'));
     items.forEach((item, i) => {
@@ -225,42 +175,11 @@ export class TracksController {
       item.classList.toggle('is-active', isActive);
       const btn = item.querySelector('.track-trigger');
       if (btn) btn.setAttribute('aria-expanded', String(isActive));
-
-      if (isActive) {
-        const mobImg = item.querySelector('.track-mobile-visual img');
-        if (mobImg) {
-          if (mobImg.dataset.srcset && !mobImg.getAttribute('srcset')) {
-            mobImg.srcset = mobImg.dataset.srcset;
-            mobImg.sizes = '(max-width: 960px) 92vw, 640px';
-          }
-          if (mobImg.dataset.src && !mobImg.getAttribute('src')) {
-            mobImg.src = mobImg.dataset.src;
-          }
-        }
-      }
     });
-
-    if (this.previewNumber) this.previewNumber.textContent = track.number;
-    if (this.previewTitle) this.previewTitle.textContent = track.title;
-    if (this.previewCaption) this.previewCaption.textContent = track.previewCaption;
-
-    if (this.previewImg) {
-      if (animate) {
-        await this.preloadTrackImage(index);
-        if (reqId !== this.swapRequestId) return;
-      }
-      if (this.previewSource) {
-        this.previewSource.srcset = `${track.previewMobile} 960w, ${track.previewDesktop} ${track.desktopWidth || 1280}w`;
-      }
-      this.previewImg.srcset = `${track.previewMobile} 960w, ${track.previewDesktop} ${track.desktopWidth || 1280}w`;
-      this.previewImg.sizes = '(max-width: 960px) 92vw, 44vw';
-      this.previewImg.src = track.previewDesktop;
-      this.previewImg.alt = track.previewCaption;
-    }
 
     if (animate) {
       const activeDesc = items[index]?.querySelector('.track-desc');
-      animateTrackPreviewSwap(this.gsap, this.previewImg, this.previewCaption, activeDesc);
+      animateTrackDescription(this.gsap, activeDesc);
     }
   }
 }

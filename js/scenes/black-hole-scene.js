@@ -6,7 +6,7 @@ import vertexSource from '../../shaders/black-hole/vertex.glsl?raw';
 import fragmentSource from '../../shaders/black-hole/fragment.glsl?raw';
 
 export class BlackHoleScene {
-  constructor(stageEl, canvasEl, perf) {
+  constructor(stageEl, canvasEl, perf, ticker) {
     this.stageEl = stageEl;
     this.canvas = canvasEl;
     this.perf = perf;
@@ -14,17 +14,29 @@ export class BlackHoleScene {
     this.program = null;
     this.buffer = null;
     this.uniforms = {};
-    this.rafId = 0;
+    this.ticker = ticker;
+    this.visible = false;
+    this.budget = 2;
+    this.samples = [];
+    this.lastDraw = 0;
     this.destroyed = false;
     this.active = true;
     this.hidden = document.hidden;
     this.lastFrameTs = 0;
+    this.lastScaleSwitch = 0;
+    this.lastCssW = 0;
+    this.lastCssH = 0;
+    this.lastDpr = 0;
     this.elapsed = 0;
     this.unsubPerf = null;
 
     this.state = {
       approach: 0,
+      smoothApproach: 0,
       intensity: 1,
+      smoothIntensity: 1,
+      pageScroll: 0,
+      smoothPageScroll: 0,
       parallaxX: 0,
       parallaxY: 0,
       targetParallaxX: 0,
@@ -41,48 +53,48 @@ export class BlackHoleScene {
   }
 
   init() {
-    const cfg = this.perf?.getConfig();
-    if (!this.canvas || this.perf?.prefersReducedMotion || this.perf?.saveData || cfg?.tier === 'lite') {
-      this.stageEl?.classList.add('is-fallback');
-      return false;
-    }
-
-    const ok = this.setupWebGL();
-    if (!ok) {
-      this.stageEl?.classList.add('is-fallback');
-      return false;
-    }
-
-    this.handleResize();
-    window.addEventListener('resize', this.onResize, { passive: true });
-    if (window.matchMedia('(hover: hover)').matches && cfg?.cursorGravity) {
-      window.addEventListener('pointermove', this.onPointerMove, { passive: true });
-    }
     this.canvas.addEventListener('webglcontextlost', this.onContextLost);
     this.canvas.addEventListener('webglcontextrestored', this.onContextRestored);
+    this.observer = new IntersectionObserver(([entry]) => {
+      this.visible = entry.isIntersecting;
+      this.sync();
+    });
+    this.observer.observe(this.stageEl);
+    this.resize = new ResizeObserver(this.onResize);
+    this.resize.observe(this.stageEl);
+    window.addEventListener('pointermove', this.onPointerMove, { passive: true });
+    this.unsubPerf = this.perf.onChange(() => this.sync());
+    this.motion = this.perf.reducedMotionQuery;
+    this.onMotion = () => this.sync();
+    this.motion.addEventListener('change', this.onMotion);
+  }
 
-    if (this.perf) {
-      this.unsubPerf = this.perf.onChange((nextCfg) => {
-        if (nextCfg.tier === 'lite') {
-          this.stopLoop();
-          this.stageEl?.classList.remove('is-webgl-ready');
-          this.stageEl?.classList.add('is-fallback');
-          window.removeEventListener('pointermove', this.onPointerMove);
-          return;
-        }
-        if (!nextCfg.cursorGravity) {
-          this.state.targetParallaxX = 0;
-          this.state.targetParallaxY = 0;
-          window.removeEventListener('pointermove', this.onPointerMove);
-        }
-        this.handleResize();
-      });
-    }
-
-    this.stageEl?.classList.add('is-webgl-ready');
-    this.renderFrame(0);
-    this.startLoop();
-    return true;
+  // Procedural SVG gradient fallback only when the WebGL context is unavailable.
+  showSketch() {
+    this.canvas.style.display = 'none';
+    if (this.sketch) return;
+    const stars = Array.from({ length: 120 }, (_, i) =>
+      'M' + ((i * 257) % 991 - 495) + ' ' + ((i * i * 37) % 997 - 498) + 'h1').join('');
+    this.stageEl.insertAdjacentHTML('beforeend', `
+      <svg class="gravity-sketch" viewBox="-500 -500 1000 1000">
+        <defs>
+          <radialGradient id="bhDiskLight">
+            <stop offset=".32" stop-color="#fff4db"/>
+            <stop offset=".50" stop-color="#f28c38"/>
+            <stop offset=".74" stop-color="#9e360c" stop-opacity=".42"/>
+            <stop offset="1" stop-color="#360d02" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <path d="${stars}" stroke="#9a8d82" opacity=".45"/>
+        <g transform="rotate(-18)">
+          <ellipse rx="145" ry="132" cy="-22" fill="url(#bhDiskLight)" opacity=".72"/>
+          <ellipse rx="420" ry="42" fill="url(#bhDiskLight)"/>
+          <circle r="108" fill="#000000"/>
+          <ellipse rx="360" ry="20" cy="14" fill="url(#bhDiskLight)" opacity=".55"/>
+        </g>
+      </svg>`);
+    this.sketch = this.stageEl.lastElementChild;
+    this.setApproach(this.state.approach);
   }
 
   setupWebGL() {
@@ -91,7 +103,7 @@ export class BlackHoleScene {
       antialias: false,
       depth: false,
       stencil: false,
-      powerPreference: 'high-performance',
+      powerPreference: 'default',
       preserveDrawingBuffer: false
     });
 
@@ -100,37 +112,43 @@ export class BlackHoleScene {
 
     const vs = this.compileShader(gl.VERTEX_SHADER, vertexSource);
     const fs = this.compileShader(gl.FRAGMENT_SHADER, fragmentSource);
-    if (!vs || !fs) return false;
+    if (!vs || !fs) {
+      if (vs) gl.deleteShader(vs);
+      if (fs) gl.deleteShader(fs);
+      return false;
+    }
 
     const program = gl.createProgram();
     gl.attachShader(program, vs);
     gl.attachShader(program, fs);
     gl.linkProgram(program);
+    gl.deleteShader(vs);
+    gl.deleteShader(fs);
 
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
       gl.deleteProgram(program);
       return false;
     }
 
-    gl.deleteShader(vs);
-    gl.deleteShader(fs);
     gl.useProgram(program);
     this.program = program;
 
-    const quad = new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]);
+    const triangle = new Float32Array([-1, -1, 3, -1, -1, 3]);
     this.buffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, quad, gl.STATIC_DRAW);
+    gl.bufferData(gl.ARRAY_BUFFER, triangle, gl.STATIC_DRAW);
 
     const posLoc = gl.getAttribLocation(program, 'aPosition');
     gl.enableVertexAttribArray(posLoc);
     gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
 
     this.uniforms = {
+      uAxis: gl.getUniformLocation(program, 'uAxis'),
       uTime: gl.getUniformLocation(program, 'uTime'),
       uApproach: gl.getUniformLocation(program, 'uApproach'),
       uIntensity: gl.getUniformLocation(program, 'uIntensity'),
       uQuality: gl.getUniformLocation(program, 'uQuality'),
+      uPageScroll: gl.getUniformLocation(program, 'uPageScroll'),
       uResolution: gl.getUniformLocation(program, 'uResolution'),
       uCursorLens: gl.getUniformLocation(program, 'uCursorLens')
     };
@@ -151,24 +169,41 @@ export class BlackHoleScene {
   }
 
   handleResize() {
-    if (!this.gl || !this.canvas) return;
-    const rect = this.canvas.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
+    if (!this.program || !this.visible || !this.active || this.hidden) return;
+    const { width, height } = this.stageEl.getBoundingClientRect();
+    if (!width || !height) return;
 
-    const cfg = this.perf?.getConfig();
-    const dpr = Math.min(window.devicePixelRatio || 1, cfg?.dprCap || 1.0);
-    const width = Math.max(1, Math.round(rect.width * dpr));
-    const height = Math.max(1, Math.round(rect.height * dpr));
+    const profile = this.profile;
+    const scaleFactor = [0.65, 0.8, 1.0][profile] ?? 0.8;
+    const cfg = this.perf.getConfig();
+    const baseDpr = Math.min(window.devicePixelRatio || 1, cfg.dprCap || 1.5);
+    // Keep internal render scale relative to capped DPR while bounding max fill-rate at 60 FPS
+    const maxPixels = 1650000;
+    const dpr = Math.min(baseDpr * scaleFactor, Math.sqrt(maxPixels / (width * height)));
 
-    if (this.canvas.width !== width || this.canvas.height !== height) {
-      this.canvas.width = width;
-      this.canvas.height = height;
-      this.gl.viewport(0, 0, width, height);
+    if (
+      Math.abs(width - this.lastCssW) < 1 &&
+      Math.abs(height - this.lastCssH) < 1 &&
+      Math.abs(dpr - this.lastDpr) < 0.02
+    ) {
+      return;
     }
+
+    this.lastCssW = width;
+    this.lastCssH = height;
+    this.lastDpr = dpr;
+    this.canvas.width = Math.max(1, Math.round(width * dpr));
+    this.canvas.height = Math.max(1, Math.round(height * dpr));
+    this.gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+    this.renderFrame(0);
+  }
+
+  get profile() {
+    return Math.min(this.budget, Math.round(this.perf.getConfig().shaderQuality*2));
   }
 
   handlePointerMove(e) {
-    if (e.pointerType !== 'mouse' || !this.active || !this.perf?.isRichDesktop || window.innerWidth < 901) return;
+    if (e.pointerType !== 'mouse' || !this.visible || !this.active || this.profile !== 2 || !this.perf?.isRichDesktop || window.innerWidth < 901) return;
     const rect = this.canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     const x = (e.clientX - rect.left) / rect.width;
@@ -186,49 +221,65 @@ export class BlackHoleScene {
 
   handleContextLost(e) {
     e.preventDefault();
-    this.stopLoop();
-    this.stageEl?.classList.remove('is-webgl-ready');
-    this.stageEl?.classList.add('is-fallback');
+    this.ticker.remove(this.tick);
+    this.program = this.buffer = null;
+    this.lastCssW = this.lastCssH = this.lastDpr = 0;
+    this.showSketch();
   }
 
   handleContextRestored() {
-    if (this.destroyed || this.perf?.getConfig().tier === 'lite') return;
-    if (this.setupWebGL()) {
-      this.stageEl?.classList.remove('is-fallback');
-      this.stageEl?.classList.add('is-webgl-ready');
-      this.handleResize();
-      this.startLoop();
-    }
+    if (this.destroyed) return;
+    this.sketch?.remove();
+    this.sketch = null;
+    this.canvas.style.display = '';
+    this.sync();
+  }
+
+  resetView() {
+    this.setApproach(0);
+    this.setIntensity(1);
+    this.setPageScroll(0);
+    this.state.smoothApproach = 0;
+    this.state.smoothIntensity = 1;
+    this.state.smoothPageScroll = 0;
+    this.setActive(true);
   }
 
   setApproach(val) {
     this.state.approach = Math.max(0, Math.min(1, Number(val) || 0));
+    this.sketch?.style.setProperty('--zoom', 1 + 0.62 * this.state.approach ** 2);
   }
 
   setIntensity(val) {
     this.state.intensity = Math.max(0, Math.min(1.3, Number(val) || 0));
   }
 
+  setPageScroll(val) {
+    this.state.pageScroll = Math.max(0, Math.min(1, Number(val) || 0));
+  }
+
   setActive(flag) {
     const next = Boolean(flag);
     if (this.active === next) return;
     this.active = next;
-    if (this.active && !this.hidden && this.perf?.getConfig().tier !== 'lite') {
-      this.lastFrameTs = 0;
-      this.startLoop();
-    } else {
-      this.stopLoop();
-    }
+    this.sync();
   }
 
   setHidden(flag) {
-    this.hidden = Boolean(flag);
-    if (!this.hidden && this.active && this.perf?.getConfig().tier !== 'lite') {
-      this.lastFrameTs = 0;
-      this.startLoop();
-    } else {
-      this.stopLoop();
+    this.hidden = flag;
+    this.sync();
+  }
+
+  sync() {
+    this.ticker.remove(this.tick);
+    if (this.destroyed || !this.active || !this.visible || this.hidden || this.sketch) return;
+    if (!this.program && !this.setupWebGL()) {
+      this.showSketch();
+      return;
     }
+    this.lastFrameTs = this.lastDraw = 0;
+    this.handleResize();
+    if (!this.perf.prefersReducedMotion && !this.perf.saveData) this.ticker.add(this.tick);
   }
 
   renderFrame(dtSeconds) {
@@ -237,61 +288,71 @@ export class BlackHoleScene {
 
     this.elapsed += dtSeconds;
     const state = this.state;
-    const follow = 1 - Math.exp(-dtSeconds * 12);
+    const follow = dtSeconds > 0 ? 1 - Math.exp(-dtSeconds * 12) : 1;
+    const scrollFollow = dtSeconds > 0 ? 1 - Math.exp(-dtSeconds * 14) : 1;
+
+    state.smoothApproach += (state.approach - state.smoothApproach) * scrollFollow;
+    state.smoothIntensity += (state.intensity - state.smoothIntensity) * scrollFollow;
+    state.smoothPageScroll += (state.pageScroll - state.smoothPageScroll) * scrollFollow;
     state.parallaxX += (state.targetParallaxX - state.parallaxX) * follow;
     state.parallaxY += (state.targetParallaxY - state.parallaxY) * follow;
     const engaged = this.perf.isRichDesktop && performance.now() - state.lastPointer < 240;
     state.lensStrength += ((engaged ? 1 : 0) - state.lensStrength) *
-      (1 - Math.exp(-dtSeconds * (engaged ? 10 : 3.8)));
+      (dtSeconds > 0 ? 1 - Math.exp(-dtSeconds * (engaged ? 10 : 3.8)) : 1);
 
-    const quality = this.perf?.getConfig().shaderQuality ?? 0.55;
+    const quality = this.profile * 0.5;
+    const angle = 0.87 + 0.105 * state.smoothApproach;
+    gl.uniform2f(this.uniforms.uAxis, Math.cos(angle), Math.sin(angle));
 
     gl.uniform1f(this.uniforms.uTime, this.elapsed);
-    gl.uniform1f(this.uniforms.uApproach, this.state.approach);
-    gl.uniform1f(this.uniforms.uIntensity, this.state.intensity);
+    gl.uniform1f(this.uniforms.uApproach, state.smoothApproach);
+    gl.uniform1f(this.uniforms.uIntensity, state.smoothIntensity);
     gl.uniform1f(this.uniforms.uQuality, quality);
+    gl.uniform1f(this.uniforms.uPageScroll, state.smoothPageScroll);
     gl.uniform2f(this.uniforms.uResolution, this.canvas.width, this.canvas.height);
     gl.uniform3f(this.uniforms.uCursorLens, state.parallaxX, state.parallaxY, state.lensStrength);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
-  tick(now) {
-    if (this.destroyed || !this.active || this.hidden) {
-      this.rafId = 0;
+  tick() {
+    if (this.motion.matches || document.hidden) {
+      this.ticker.remove(this.tick);
       return;
     }
-
-    const frameMs = this.lastFrameTs ? now - this.lastFrameTs : 16.6;
-    const dt = this.lastFrameTs ? Math.min(0.05, frameMs / 1000) : 0.016;
+    const now = performance.now();
+    const delta = this.lastFrameTs ? now - this.lastFrameTs : 16.67;
     this.lastFrameTs = now;
 
-    if (this.perf) {
-      this.perf.recordFrameDelta(frameMs);
+    this.perf.recordFrameDelta(delta);
+
+    // Sustained performance window + 6s cooldown prevents resolution oscillation on transient GC spikes
+    if (this.profile > 0 && delta > 0 && delta < 250) {
+      this.samples.push(delta);
+      if (this.samples.length >= 45) {
+        const mean = this.samples.reduce((sum, ms) => sum + ms, 0) / this.samples.length;
+        this.samples.length = 0;
+        if (mean > 22 && now - this.lastScaleSwitch > 6000) {
+          this.budget = Math.max(0, this.profile - 1);
+          this.lastScaleSwitch = now;
+          this.handleResize();
+          return;
+        }
+      }
     }
 
-    if (this.perf?.getConfig().tier === 'lite') return;
-    this.renderFrame(dt);
-    this.rafId = window.requestAnimationFrame(this.tick);
-  }
-
-  startLoop() {
-    if (this.rafId || this.destroyed || !this.active || this.hidden) return;
-    if (this.perf?.getConfig().tier === 'lite') return;
-    this.rafId = window.requestAnimationFrame(this.tick);
-  }
-
-  stopLoop() {
-    if (this.rafId) {
-      window.cancelAnimationFrame(this.rafId);
-      this.rafId = 0;
-    }
+    const dtSeconds = this.lastDraw ? Math.min(0.05, Math.max(0, (now - this.lastDraw) / 1000)) : 0;
+    this.lastDraw = now;
+    this.renderFrame(dtSeconds);
   }
 
   destroy() {
     this.destroyed = true;
-    this.stopLoop();
+    this.ticker.remove(this.tick);
+    this.observer?.disconnect();
+    this.resize?.disconnect();
+    this.sketch?.remove();
+    this.motion?.removeEventListener('change', this.onMotion);
     if (this.unsubPerf) this.unsubPerf();
-    window.removeEventListener('resize', this.onResize);
     window.removeEventListener('pointermove', this.onPointerMove);
     this.canvas?.removeEventListener('webglcontextlost', this.onContextLost);
     this.canvas?.removeEventListener('webglcontextrestored', this.onContextRestored);

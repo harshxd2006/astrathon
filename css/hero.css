@@ -2,17 +2,43 @@
    Hero Section — Animated Black Hole WebGL Stage & Editorial Opening
    ========================================================================== */
 
+#hero .chapter {
+  font: 500 clamp(16px, 1.3vw, 20px)/1.4 var(--font-sans);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+#hero .chapter::before {
+  content: none;
+}
+
+#hero .boarding {
+  border-radius: 12px;
+}
+
+#hero .explore,
+#hero .film-foot a {
+  text-decoration: none;
+}
+
+#hero .explore:hover {
+  color: #ffe3bd;
+}
+
+#hero .film-foot {
+  border-top: 0;
+}
+
 .black-hole-stage {
-  position: absolute;
+  position: fixed;
   inset: 0;
   z-index: 0;
   overflow: hidden;
-  background-color: #060709;
+  background-color: #000000;
   pointer-events: none;
 }
 
-.black-hole-canvas,
-.bh-fallback {
+.black-hole-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -20,26 +46,14 @@
   display: block;
 }
 
-.bh-fallback img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 58% 50%;
+.gravity-sketch {
+  position: absolute;
+  left: 62%;
+  top: 48.5%;
+  width: min(230svh, 290vw);
+  height: auto;
+  transform: translate(-50%, -50%) scale(var(--zoom, 1));
 }
-
-.bh-fallback {
-  opacity: 1;
-  transition: opacity 0.45s var(--ease-cinematic);
-  transform-origin: 60% 50%;
-}
-
-.black-hole-stage.is-webgl-ready .bh-fallback {
-  opacity: 0;
-  pointer-events: none;
-}
-
-@media (max-width: 700px) {
-  .bh-fallback img {
-    object-position: 54% 35%;
-  }
+@media (max-aspect-ratio: 1/1) {
+  .gravity-sketch { left: 50%; top: 35%; }
 }
