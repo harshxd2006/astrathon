@@ -3,6 +3,7 @@
    ========================================================================== */
 
 import gsap from 'gsap';
+import { initSpacetime } from './experiments/spacetime-curvature';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { InteractionsController } from './components/interactions';
 import { TracksController } from './components/tracks';
@@ -19,6 +20,7 @@ import { AnimationManager } from './core/animation-manager';
 gsap.registerPlugin(ScrollTrigger);
 
 const perf = new PerformanceManager();
+initSpacetime(gsap, perf);
 
 const tracksCtrl = new TracksController(gsap);
 tracksCtrl.init();

@@ -54,6 +54,10 @@ export function heroTransitionSequence(gsap, wide, blackHoleScene, perf, assetLo
     0.04
   );
 
+  sequence
+    .from('.lens-story span', { autoAlpha: 0, duration: .045, stagger: .035 }, .24)
+    .to('.lens-story', { autoAlpha: 0, duration: .07 }, .40);
+
   if (blackHoleScene) {
     sequence
       .to(

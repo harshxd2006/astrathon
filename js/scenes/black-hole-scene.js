@@ -28,7 +28,9 @@ export class BlackHoleScene {
       parallaxX: 0,
       parallaxY: 0,
       targetParallaxX: 0,
-      targetParallaxY: 0
+      targetParallaxY: 0,
+      lensStrength: 0,
+      lastPointer: -Infinity
     };
 
     this.onResize = this.handleResize.bind(this);
@@ -110,6 +112,8 @@ export class BlackHoleScene {
       return false;
     }
 
+    gl.deleteShader(vs);
+    gl.deleteShader(fs);
     gl.useProgram(program);
     this.program = program;
 
@@ -128,7 +132,7 @@ export class BlackHoleScene {
       uIntensity: gl.getUniformLocation(program, 'uIntensity'),
       uQuality: gl.getUniformLocation(program, 'uQuality'),
       uResolution: gl.getUniformLocation(program, 'uResolution'),
-      uParallax: gl.getUniformLocation(program, 'uParallax')
+      uCursorLens: gl.getUniformLocation(program, 'uCursorLens')
     };
 
     return true;
@@ -164,11 +168,20 @@ export class BlackHoleScene {
   }
 
   handlePointerMove(e) {
-    if (!this.perf?.getConfig().cursorGravity || !this.active) return;
-    const nx = (e.clientX / Math.max(window.innerWidth, 1) - 0.5) * 2;
-    const ny = (e.clientY / Math.max(window.innerHeight, 1) - 0.5) * -2;
-    this.state.targetParallaxX = Math.max(-1, Math.min(1, nx));
-    this.state.targetParallaxY = Math.max(-1, Math.min(1, ny));
+    if (e.pointerType !== 'mouse' || !this.active || !this.perf?.isRichDesktop || window.innerWidth < 901) return;
+    const rect = this.canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const x = (e.clientX - rect.left) / rect.width;
+    const y = 1 - (e.clientY - rect.top) / rect.height;
+    if (x < 0 || x > 1 || y < 0 || y > 1) return;
+    const state = this.state;
+    if (state.lensStrength < .01) {
+      state.parallaxX = x;
+      state.parallaxY = y;
+    }
+    state.targetParallaxX = x;
+    state.targetParallaxY = y;
+    state.lastPointer = performance.now();
   }
 
   handleContextLost(e) {
@@ -223,8 +236,13 @@ export class BlackHoleScene {
     if (!gl || !this.program || gl.isContextLost()) return;
 
     this.elapsed += dtSeconds;
-    this.state.parallaxX += (this.state.targetParallaxX - this.state.parallaxX) * 0.055;
-    this.state.parallaxY += (this.state.targetParallaxY - this.state.parallaxY) * 0.055;
+    const state = this.state;
+    const follow = 1 - Math.exp(-dtSeconds * 12);
+    state.parallaxX += (state.targetParallaxX - state.parallaxX) * follow;
+    state.parallaxY += (state.targetParallaxY - state.parallaxY) * follow;
+    const engaged = this.perf.isRichDesktop && performance.now() - state.lastPointer < 240;
+    state.lensStrength += ((engaged ? 1 : 0) - state.lensStrength) *
+      (1 - Math.exp(-dtSeconds * (engaged ? 10 : 3.8)));
 
     const quality = this.perf?.getConfig().shaderQuality ?? 0.55;
 
@@ -233,7 +251,7 @@ export class BlackHoleScene {
     gl.uniform1f(this.uniforms.uIntensity, this.state.intensity);
     gl.uniform1f(this.uniforms.uQuality, quality);
     gl.uniform2f(this.uniforms.uResolution, this.canvas.width, this.canvas.height);
-    gl.uniform2f(this.uniforms.uParallax, this.state.parallaxX, this.state.parallaxY);
+    gl.uniform3f(this.uniforms.uCursorLens, state.parallaxX, state.parallaxY, state.lensStrength);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 
@@ -251,6 +269,7 @@ export class BlackHoleScene {
       this.perf.recordFrameDelta(frameMs);
     }
 
+    if (this.perf?.getConfig().tier === 'lite') return;
     this.renderFrame(dt);
     this.rafId = window.requestAnimationFrame(this.tick);
   }
@@ -276,6 +295,7 @@ export class BlackHoleScene {
     window.removeEventListener('pointermove', this.onPointerMove);
     this.canvas?.removeEventListener('webglcontextlost', this.onContextLost);
     this.canvas?.removeEventListener('webglcontextrestored', this.onContextRestored);
+    if (this.gl && this.buffer) this.gl.deleteBuffer(this.buffer);
     if (this.gl && this.program) {
       this.gl.deleteProgram(this.program);
     }

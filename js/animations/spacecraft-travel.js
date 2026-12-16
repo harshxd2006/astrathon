@@ -38,10 +38,11 @@ export function travelShot(timeline, wide) {
       { opacity: 0.94, scale: 1.08, duration: 0.22 },
       0.54
     )
-    .from('.voyage-title .chapter', { opacity: 0, y: 8, duration: 0.12 }, 0.60)
-    .from('.voyage-title h2 .line-mask > span', { yPercent: 108, duration: 0.18 }, 0.62)
-    // Beat 3 (0.74 -> 0.84): Exit title first so it never ghosts dark over receding horizon
-    .to('.voyage-title', { autoAlpha: 0, y: -16, duration: 0.11 }, 0.75)
+    .from('.voyage-title .chapter', { opacity: 0, y: 8, duration: .08 }, .52)
+    .from('.voyage-title h2 .line-mask > span', { yPercent: 108, duration: .10 }, .53)
+    .from('.thrust-copy', { opacity: 0, duration: .08 }, .58)
+    // Hold the explanation through peak thrust.
+    .to('.voyage-title', { autoAlpha: 0, y: -16, duration: .10 }, .82)
     // Beat 4 (0.78 -> 0.97): Spacecraft continues flying out upper-left while environment blends to #080b10
     .to(
       '.travel-stage .subject-track',

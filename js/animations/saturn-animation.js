@@ -33,6 +33,8 @@ export function saturnFlyby(gsap, wide) {
     xPercent: wide ? -2 : 0, yPercent: -1, opacity: .22, duration: .66
   }, 0).to(stars, { opacity: .07, duration: .34 }, .66);
 
+  flight.fromTo('.planet-subtitle', { x: wide ? -12 : 0, opacity: .45 },
+    { x: 0, opacity: 1, duration: .21 }, .13);
   const heading = maskedLines(gsap, stage.querySelector('h2'));
   return () => {
     flight.scrollTrigger?.kill();

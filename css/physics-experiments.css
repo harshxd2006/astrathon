@@ -1,0 +1,50 @@
+#gravity-lab {
+  width: min(100%, 460px);
+  margin: 1rem 0 0;
+  color: var(--text-primary);
+}
+
+#gravity-grid {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2.7;
+  mask-image: linear-gradient(transparent, black 14%, black 78%, transparent);
+}
+
+.gravity-control {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 6ch;
+  align-items: center;
+  gap: clamp(10px, 1.4vw, 20px);
+  font: 550 14px var(--font-sans);
+}
+
+.gravity-control output {
+  font: 14px var(--font-mono);
+  text-align: right;
+  color: #ffd6a7;
+}
+
+#gravity-mass {
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  accent-color: #edbb89;
+  cursor: pointer;
+}
+
+#gravity-caption {
+  color: #bfc3ca;
+  font: 400 14px/1.55 var(--font-sans);
+  text-wrap: pretty;
+}
+
+@media (max-width: 640px) {
+  #gravity-grid { aspect-ratio: 2.25; }
+}
+@media (min-width: 641px) and (max-width: 1000px) {
+  #about:has(#gravity-lab) .astronaut-plate {
+    mask-image: linear-gradient(90deg, transparent 2%, #0003 16%, black 40%);
+  }
+}

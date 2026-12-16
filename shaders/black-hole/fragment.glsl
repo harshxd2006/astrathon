@@ -7,7 +7,7 @@ uniform float uApproach;
 uniform float uIntensity;
 uniform float uQuality;
 uniform vec2 uResolution;
-uniform vec2 uParallax;
+uniform vec3 uCursorLens;
 
 float hash12(vec2 p) {
   vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -51,7 +51,7 @@ void main() {
 
   // Composition anchor: offset right on landscape; elevated in portrait WebGL coords (y=1 is top)
   vec2 anchor = mix(vec2(0.63, 0.54), vec2(0.54, 0.65), isPortrait);
-  anchor += uParallax * vec2(0.022, 0.016);
+
 
   vec2 uv = vUv - anchor;
   uv.x *= aspect;
@@ -65,10 +65,16 @@ void main() {
   vec2 pTilt = rotate2D(p, 0.62);
   float radial = length(p);
 
-  // Smooth gravitational lensing coordinate deflection + subtle cursor attraction
-  float lensFactor = (0.048 + 0.056 * uApproach) / (radial + 0.085);
-  vec2 cursorBend = uParallax * (0.016 / (radial + 0.25));
-  vec2 pLensed = p - normalize(p + 1e-4) * lensFactor * 0.45 + cursorBend;
+  // A softened, stylized lens mapping applied only to the background sky.
+  float bend = (0.027 + 0.022 * uApproach) / (dot(p, p) + 0.005);
+  vec2 pLensed = p * (1.0 - bend);
+  if (uCursorLens.z > 0.002 && uQuality > 0.8) {
+    vec2 delta = (vUv - uCursorLens.xy) * vec2(aspect, 1.0);
+    float radius2 = dot(delta, delta);
+    float influence = 1.0 - smoothstep(0.001, 0.0324, radius2);
+    pLensed -= delta * (0.0021 / (radius2 + 0.0016))
+      * influence * uCursorLens.z / zoomScale;
+  }
 
   // Asymmetric curved almond-teardrop event horizon silhouette
   vec2 pHole = pTilt;
@@ -83,7 +89,7 @@ void main() {
   vec2 starLocal = fract(starUv) - 0.5;
   float starSeed = hash12(starCell);
   float starRadius = length(starLocal - (vec2(starSeed, fract(starSeed * 19.3)) - 0.5) * 0.55);
-  float star = smoothstep(0.055, 0.0, starRadius) * step(0.962, starSeed);
+  float star = (1.0 - smoothstep(0.0, 0.052, starRadius)) * step(0.925, starSeed);
   float starEinsteinBoost = 1.0 + exp(-abs(radial - 0.24) * 14.0) * 0.9;
   float starBrightness = star * starEinsteinBoost * smoothstep(horizonR + 0.03, horizonR + 0.18, horizonDist);
 

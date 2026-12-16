@@ -2,7 +2,7 @@
    Final Earth Horizon — Rising Planet, Solar Bloom & Masked Arrival Headline
    ========================================================================== */
 
-import { maskedLines, editorialFade } from './typography-animation';
+import { maskedLines } from './typography-animation';
 
 export function earthArrival(gsap, wide) {
   const section = document.querySelector('#register');
@@ -39,19 +39,13 @@ export function earthArrival(gsap, wide) {
     );
 
   const headingTween = maskedLines(gsap, document.querySelector('.destination-copy h2'));
-  const copyTween = editorialFade(
-    gsap,
-    '.destination-copy > p:not(.chapter), .destination-copy .boarding',
-    '.destination-copy',
-    { y: 14, stagger: 0.14, start: 'top 82%' }
-  );
+  timeline.fromTo('.destination-copy > p:not(.chapter)', { opacity: .45, y: 8 },
+    { opacity: 1, y: 0, duration: .22 }, .24);
 
   return () => {
     timeline.scrollTrigger?.kill();
     timeline.kill();
     headingTween?.scrollTrigger?.kill();
     headingTween?.kill();
-    copyTween?.scrollTrigger?.kill();
-    copyTween?.kill();
   };
 }

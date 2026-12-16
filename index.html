@@ -25,6 +25,7 @@
     <link rel="stylesheet" href="css/timeline.css" />
     <link rel="stylesheet" href="css/contact.css" />
     <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/physics-experiments.css" />
     <script type="module" src="/js/main.js"></script>
   </head>
   <body>
@@ -83,7 +84,7 @@
           <p class="chapter">Physics × Artificial Intelligence</p>
           <h1 id="film-title"><span>ASTRATHON</span></h1>
           <div class="opening-bottom">
-            <p class="logline">Beyond the boundaries<br />of possibility.</p>
+            <p class="logline">Inside a black hole’s event horizon, even light cannot escape.</p>
             <div class="hero-actions">
               <a class="boarding" href="#register" data-open-register
                 >Register interest</a
@@ -91,6 +92,10 @@
             </div>
           </div>
         </div>
+        <p class="lens-story">
+          <span>Mass and energy curve spacetime.</span>
+          <span>Light follows that curvature, shifting where we see distant stars. This is gravitational lensing.</span>
+        </p>
         <div class="film-foot">
           <span>48-hour hackathon</span><span>4 challenge tracks</span
           ><span>3 special awards</span><span>Teams of 1–4</span
@@ -102,7 +107,8 @@
         <div class="photographic-stage travel-stage" aria-hidden="true"><div class="camera-frame"><picture class="field"><img srcset="/assets/images/motion/travel-field-960.webp 960w, /assets/images/motion/travel-field-large.webp 1536w" sizes="(max-width:700px) 150vw, 100vw" src="/assets/images/motion/travel-field-large.webp" width="1536" height="1024" loading="lazy" decoding="async" alt=""></picture><div class="subject-track"><div class="subject-drift"><i class="travel-thruster-glow" aria-hidden="true"></i><picture class="subject"><img srcset="/assets/images/motion/travel-subject-960.webp 960w, /assets/images/motion/travel-subject-large.webp 1536w" sizes="(max-width:700px) 150vw, 100vw" src="/assets/images/motion/travel-subject-large.webp" width="1536" height="1024" loading="lazy" decoding="async" alt=""></picture></div></div></div></div>
         <div class="voyage-title">
           <p class="chapter">02 / Departure</p>
-          <h2><span class="line-mask"><span>Into the unknown.</span></span></h2>
+          <h2><span class="line-mask"><span>Rocket thrust.</span></span></h2>
+          <p class="thrust-copy">A rocket pushes gas backward. The gas pushes the rocket forward with equal force. That’s Newton’s third law in action.</p>
         </div>
       </section>
       </div><span id="departure-shot" aria-hidden="true"></span></div>
@@ -112,16 +118,22 @@
         </div>
         <div class="mission-copy">
           <p class="chapter">03 / Exploration</p>
-          <h2 class="section-heading"><span class="line-mask"><span>The universe is</span></span><span class="line-mask"><span>your laboratory.</span></span></h2>
+          <h2 class="section-heading"><span class="line-mask"><span>Why astronauts</span></span><span class="line-mask"><span>float.</span></span></h2>
           <p>
-            Astrathon brings physicists, engineers and curious builders together
-            for a 48-hour scientific hackathon.
+            Gravity keeps astronauts in orbit. They feel weightless because they and their spacecraft fall around Earth together.
           </p>
           <p>
-            Use the laws of physics to guide a model. Use machine learning to
-            find a signal in telescope data, simulate a quantum system or test a
-            new hypothesis.
+            At Astrathon, a 48-hour physics and AI hackathon, you could use orbital data to train a model to predict a spacecraft’s path.
           </p>
+          <figure id="gravity-lab">
+            <canvas id="gravity-grid" width="960" height="400" role="img" aria-label="A star above a grid. Increasing its mass deepens the curve beneath it."></canvas>
+            <div class="gravity-control">
+              <label for="gravity-mass">Relative mass</label>
+              <input type="range" id="gravity-mass" min="0" max="10" step="0.1" value="4" aria-describedby="gravity-caption">
+              <output for="gravity-mass">4.0 ×</output>
+            </div>
+            <figcaption id="gravity-caption">In Einstein’s general relativity, mass and energy curve spacetime. Light follows that curvature, producing gravitational lensing. Increase the mass to deepen the curve. Both the grid and the black hole scene are simplified illustrations.</figcaption>
+          </figure>
         </div>
       </section>
 
@@ -136,23 +148,22 @@
             </div>
           </div>
           <div class="planet-copy">
-            <p class="chapter">04 / Beyond boundaries</p>
+            <p class="chapter">04 / Orbital motion</p>
             <h2 class="section-heading">
-              <span class="line-mask"><span>Challenge</span></span>
-              <span class="line-mask"><span>tracks.</span></span>
+              <span class="line-mask"><span>Saturn’s</span></span>
+              <span class="line-mask"><span>rings.</span></span>
             </h2>
             <p class="planet-subtitle">
-              Four core scientific domains spanning quantum instrumentation,
-              astrophysics, terrestrial energy systems, and open physical inquiry.
+              Each fragment of ice follows its own orbit around Saturn. Gravity pulls more strongly on the inner rings, where particles orbit faster.
             </p>
           </div>
         </div>
 
         <div class="container tracks-container">
           <div class="tracks-header-row">
-            <span class="eyebrow">Four Official Themes</span>
+            <span class="eyebrow">Four official challenge tracks</span>
             <p class="tracks-header-note">
-              Proposed track descriptions — final problem briefs published at Phase 02.
+              These examples illustrate each track. Final problem briefs will be published in Phase 02.
             </p>
           </div>
 
@@ -167,9 +178,7 @@
                 </button>
                 <div class="track-panel">
                   <div class="track-panel-inner">
-                    <p class="track-desc">
-                      Proposed focus: quantum computation, photonics, scientific instrumentation, precision sensing, and next-generation experimental hardware-software interfaces.
-                    </p>
+                    <p class="track-desc">How could a spacecraft measure tiny changes in acceleration? Explore how quantum sensors use the wave properties of atoms to detect motion.</p>
                   </div>
                 </div>
               </article>
@@ -181,9 +190,7 @@
                 </button>
                 <div class="track-panel">
                   <div class="track-panel-inner">
-                    <p class="track-desc">
-                      Proposed focus: deep-space observation, planetary environments, orbital mechanics, telescope data analysis, and astrophysical simulation pipelines.
-                    </p>
+                    <p class="track-desc">The motions of stars reveal the gravity of an entire galaxy. What can their orbits tell us about matter we cannot see?</p>
                   </div>
                 </div>
               </article>
@@ -195,9 +202,7 @@
                 </button>
                 <div class="track-panel">
                   <div class="track-panel-inner">
-                    <p class="track-desc">
-                      Proposed focus: Earth observation, atmospheric modeling, renewable energy systems, climate telemetry, and physics-informed terrestrial forecasting.
-                    </p>
+                    <p class="track-desc">Clouds change how much sunlight reaches a solar panel. How could satellite observations help forecast renewable power on the ground?</p>
                   </div>
                 </div>
               </article>
@@ -209,9 +214,7 @@
                 </button>
                 <div class="track-panel">
                   <div class="track-panel-inner">
-                    <p class="track-desc">
-                      Proposed focus: open-ended experimental and computational physics breakthroughs uniting foundational theory, laboratory tooling, and scientific AI.
-                    </p>
+                    <p class="track-desc">What could you learn about motion in free fall from video? Combine a physics experiment with computer vision to test a prediction.</p>
                   </div>
                 </div>
               </article>
@@ -240,9 +243,7 @@
                   <h3 class="track-preview-title" id="track-preview-title">
                     Quantum and Emerging Technologies
                   </h3>
-                  <p class="track-preview-caption" id="track-preview-caption">
-                    Instrumentation, photonics &amp; precision quantum systems
-                  </p>
+                  <p class="track-preview-caption" id="track-preview-caption">Quantum sensing for spacecraft navigation</p>
                 </div>
               </div>
             </aside>
@@ -260,8 +261,7 @@
               <h2 class="section-heading">How to Participate</h2>
             </div>
             <p class="section-lead participate-sub">
-              Three deliberate stages from hypothesis to working scientific
-              prototype.
+              Choose a track, find teammates and turn a scientific question into a working prototype.
             </p>
           </div>
 
@@ -272,9 +272,7 @@
               </div>
               <h3 class="step-title">Register</h3>
               <p class="step-desc">
-                Submit your builder profile, research interests, and primary
-                scientific domain to receive mission briefing updates and
-                compute access.
+                Share your background, research interests and preferred track to receive event updates and access to computing resources.
               </p>
             </article>
 
@@ -284,9 +282,7 @@
               </div>
               <h3 class="step-title">Assemble your team</h3>
               <p class="step-desc">
-                Pair theoretical intuition with systems engineering. Form squads
-                of up to four participants via our pre-event matching channels
-                or arrive ready.
+                Bring a team of up to four or meet teammates through the pre-event matching channels.
               </p>
             </article>
 
@@ -296,9 +292,7 @@
               </div>
               <h3 class="step-title">Build your prototype</h3>
               <p class="step-desc">
-                Architect simulations, train scientific models, benchmark
-                against physical constraints, and present your discovery to
-                domain researchers.
+                Build a simulation or train a model. Check its predictions against the laws of physics and present your findings to researchers.
               </p>
             </article>
           </div>
@@ -314,7 +308,7 @@
           <div class="timeline-header">
             <span class="eyebrow">Mission schedule</span>
             <h2 class="section-heading"><span class="line-mask"><span>Mission Timeline</span></span></h2>
-            <p class="schedule-note">Seven operational phases. Exact windows open upon Cycle 01 confirmation.</p>
+            <p class="schedule-note">Follow the spacecraft through seven stages, from registration to awards. Dates and times will be announced.</p>
             <span class="timeline-timezone" id="timeline-timezone">Schedule timezone: IST (Asia/Kolkata)</span>
             <img class="schedule-planet" srcset="/assets/images/motion/planet-subject-1280.webp 1280w, /assets/images/motion/planet-subject-1920.webp 1920w" sizes="(max-width:900px) 90vw, 340px" src="/assets/images/motion/planet-subject-1280.webp" width="1280" height="720" alt="" loading="lazy" decoding="async">
           </div>
@@ -549,8 +543,7 @@
               <h2 class="section-heading">Organizing Team</h2>
             </div>
             <p class="section-lead">
-              Researchers, engineers, and community stewards curating the
-              challenge slate.
+              Meet the people who develop the challenges, coordinate computing resources and support teams.
             </p>
           </div>
 
@@ -589,8 +582,7 @@
               <span class="eyebrow">Clarifications</span>
               <h2 class="section-heading">Frequently Asked Questions</h2>
               <p class="section-lead">
-                Everything builders need to prepare before the launch window
-                opens.
+                Find answers about eligibility, team size, equipment, judging and software.
               </p>
             </div>
 
@@ -748,9 +740,7 @@
               <span class="eyebrow">Mission control</span>
               <h2 class="section-heading">Contact the team.</h2>
               <p class="section-lead">
-                Questions about challenge tracks, partnerships, compute access,
-                or participant onboarding? Send a verified inquiry directly to the
-                organizing desk.
+                Ask the organizers about tracks, partnerships, computing resources or getting started.
               </p>
 
               <div class="contact-meta">
@@ -907,11 +897,11 @@
             alt=""
         /></picture>
         <i class="sunlight" aria-hidden="true"></i><div class="destination-copy">
-          <p class="chapter">05 / The destination</p>
+          <p class="chapter">05 / Earth’s atmosphere</p>
           <h2 class="section-heading">
-            <span class="line-mask"><span>The next discovery</span></span><span class="line-mask"><span>starts with you.</span></span>
+            <span class="line-mask"><span>Sunrise over</span></span><span class="line-mask"><span>Earth.</span></span>
           </h2>
-          <p>Don’t just explore the universe. Build what comes next.</p>
+          <p>Sunlight heats Earth unevenly, setting air in motion. At Astrathon, how would you use AI to predict where the wind will blow?</p>
           <button class="boarding" data-open-register>
             Join the mission
           </button>
@@ -927,7 +917,7 @@
               <span class="insignia" aria-hidden="true"></span>
               <span class="brand-wordmark">ASTRATHON</span>
             </a>
-            <p class="footer-tagline">Where Physics Meets Intelligence.</p>
+            <p class="footer-tagline">A 48-hour physics and AI hackathon.</p>
           </div>
 
           <div>
@@ -1113,5 +1103,6 @@
         </form>
       </div>
     </div>
+
   </body>
 </html>

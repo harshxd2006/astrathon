@@ -187,6 +187,31 @@ body {
   text-shadow: 0 2px 16px rgba(0, 0, 0, 0.65);
 }
 
+.lens-story, .thrust-copy {
+  max-width: 40ch;
+  font: 400 clamp(16px, 1.32vw, 21px)/1.5 var(--font-sans);
+  text-shadow: 0 1px 5px #000, 0 2px 14px #000;
+  text-wrap: pretty;
+}
+.lens-story {
+  display: none;
+  position: absolute;
+  z-index: 3;
+  inset: auto var(--gutter) 14%;
+  pointer-events: none;
+}
+.cinematic-flight .lens-story, .lens-story span { display: block; }
+.lens-story span:first-child {
+  font: 450 clamp(26px, 3vw, 48px)/1.1 var(--font-display);
+  letter-spacing: -.045em;
+  margin-bottom: .5em;
+}
+.thrust-copy { margin-top: 1rem; }
+.voyage .voyage-title h2 {
+  font-size: clamp(36px, 7vw, 128px);
+  margin-bottom: 0;
+}
+
 .film-foot {
   font-size: clamp(11px, 0.86vw, 14px);
   color: #e4e4df;
@@ -494,4 +519,9 @@ body {
   .cinematic-flight .voyage {
     visibility: visible;
   }
+}
+/* Contain the photographic overscan when the sticky flight is disabled. */
+.flight-reel:not(.cinematic-flight) .flight-screen {
+  position: relative;
+  overflow: clip;
 }
